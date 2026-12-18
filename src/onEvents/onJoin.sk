@@ -10,11 +10,9 @@ on join:
 		if player does not have permission "mineRush.admin":
 			kick the player due to "Server is currently under maintenance please try again later :3"
 			exit
-	load yaml "mineRushData/playerData/%player's uuid%/settings.yaml" as "%player's uuid%.settings"
-	if yaml path "volume" in "%player's uuid%.settings" does not exist:
-		setDefaultSettings(player)
 
-	loadBoosterInfo(player)
+	loadSettingData(player)
+	loadBoosterData(player)
 
 	if state(player) is 1:
 		send "<b><gradient:#F10C31:#8F1D26>You disconnected causing the run to explode!</gradient></b>" to player

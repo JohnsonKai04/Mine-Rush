@@ -101,6 +101,9 @@ every 2 minutes in world "world":
 		if loop-value is 1:
 			exit
 
+	if {preLoadWorlds} is false:
+		exit
+	
 	# Looks for unloaded worlds
 	loop {worldArray::*}:
 		if loop-value is false:

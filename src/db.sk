@@ -68,3 +68,43 @@ command /refreshTopPlayers:
 	permission: op
 	trigger:
 		refreshTopPlayers()
+
+
+function loadSettingData(p: player):
+	execute "SELECT k.setting, CASE k.setting WHEN 'volume' THEN CAST(s.volume AS DOUBLE) WHEN 'chatEnchantNotif' THEN s.chat_enchant_notif WHEN 'audioEnchantNotif' THEN s.audio_enchant_notif WHEN 'lootboxAnimation' THEN s.lootbox_animation WHEN 'startingMusic' THEN s.starting_music WHEN 'visualBlock' THEN s.visual_block WHEN 'audioBlock' THEN s.audio_block WHEN 'damageIndicator' THEN s.damage_indicator WHEN 'tutorial' THEN s.tutorial WHEN 'depthmeter' THEN s.depth_meter WHEN 'nightvision' THEN s.night_vision WHEN 'tips' THEN s.tips END AS value FROM player_settings s JOIN players p ON p.player_id = s.player_id CROSS JOIN (SELECT 'volume' AS setting UNION ALL SELECT 'chatEnchantNotif' UNION ALL SELECT 'audioEnchantNotif' UNION ALL SELECT 'lootboxAnimation' UNION ALL SELECT 'startingMusic' UNION ALL SELECT 'visualBlock' UNION ALL SELECT 'audioBlock' UNION ALL SELECT 'damageIndicator' UNION ALL SELECT 'tutorial' UNION ALL SELECT 'depthmeter' UNION ALL SELECT 'nightvision' UNION ALL SELECT 'tips') k WHERE p.uuid = ?" in {-minerushDatabase} with arguments uuid of {_p} and store the result in {_r::*}
+	if {_r::setting::*} is not set:
+		setDefaultSettings({_p})
+		stop
+	loop {_r::setting::*}:
+		set {setting::%{_p}%::%loop-value%} to {_r::value::%loop-index%}
+
+
+function loadBoosterData(p: player):
+	execute "SELECT c.card_id, c.level FROM player_booster_cards c JOIN players p ON p.player_id = c.player_id WHERE p.uuid = ?" in {-minerushDatabase} with arguments uuid of {_p} and store the result in {_cards::*}
+	loop {_cards::card_id::*}:
+		set {boostercard::level::%{_p}%::%loop-value%} to {_cards::level::%loop-index%}
+
+	execute "SELECT active_card_id, booster_packs FROM players WHERE uuid = ?" in {-minerushDatabase} with arguments uuid of {_p} and store the result in {_info::*}
+	set {boostercard::active::%{_p}%} to {_info::active_card_id::1}
+	set {boosterpacks::%{_p}%} to {_info::booster_packs::1}
+
+
+function saveSettingsToDb(p: player):
+	set {_volume} to {setting::%{_p}%::volume} ? 0.5
+	set {_chat} to {setting::%{_p}%::chatEnchantNotif} ? 1
+	set {_audioEnchant} to {setting::%{_p}%::audioEnchantNotif} ? 1
+	set {_lootbox} to {setting::%{_p}%::lootboxAnimation} ? 1
+	set {_music} to {setting::%{_p}%::startingMusic} ? 1
+	set {_visualBlock} to {setting::%{_p}%::visualBlock} ? 1
+	set {_audioBlock} to {setting::%{_p}%::audioBlock} ? 1
+	set {_damage} to {setting::%{_p}%::damageIndicator} ? 1
+	set {_tutorial} to {setting::%{_p}%::tutorial} ? 1
+	set {_depth} to {setting::%{_p}%::depthmeter} ? 1
+	set {_nightVision} to {setting::%{_p}%::nightvision} ? 1
+	set {_tips} to {setting::%{_p}%::tips} ? 1
+	set {_uuid} to "%{_p}'s uuid%"
+	set {_name} to name of {_p}
+
+	transaction on {-minerushDatabase}:
+		execute "INSERT INTO players (uuid, username) VALUES (?, ?) ON DUPLICATE KEY UPDATE username = VALUES(username)" in {-minerushDatabase} with arguments {_uuid}, and {_name}
+		execute "INSERT INTO player_settings (player_id, volume, chat_enchant_notif, audio_enchant_notif, lootbox_animation, starting_music, visual_block, audio_block, damage_indicator, tutorial, depth_meter, night_vision, tips) SELECT player_id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM players WHERE uuid = ? ON DUPLICATE KEY UPDATE volume = VALUES(volume), chat_enchant_notif = VALUES(chat_enchant_notif), audio_enchant_notif = VALUES(audio_enchant_notif), lootbox_animation = VALUES(lootbox_animation), starting_music = VALUES(starting_music), visual_block = VALUES(visual_block), audio_block = VALUES(audio_block), damage_indicator = VALUES(damage_indicator), tutorial = VALUES(tutorial), depth_meter = VALUES(depth_meter), night_vision = VALUES(night_vision), tips = VALUES(tips)" in {-minerushDatabase} with arguments {_volume}, and {_chat}, and {_audioEnchant}, and {_lootbox}, and {_music}, and {_visualBlock}, and {_audioBlock}, and {_damage}, and {_tutorial}, and {_depth}, and {_nightVision}, and {_tips}, and {_uuid}

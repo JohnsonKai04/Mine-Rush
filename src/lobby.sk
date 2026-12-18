@@ -3,29 +3,15 @@ function giveMenuItem(p: player):
 
 command /menu:
 	trigger:
-		load yaml "mineRushData/playerData/%player's uuid%/stats.yaml" as "stats"
 		open chest inventory with 3 rows named "%{color::inventoryName}%Main Menu" to player
 		set {_inv} to player's current inventory
-		
-		set {_lore::*} to "%{color::leaderboard}%Extracts: %(yaml value "misc.extracts" from "stats") ? 0%"
-		add "%{color::leaderboard}%Total Games: %(yaml value "misc.gamesPlayed" from "stats") ? 0%" to {_lore::*}
-		add "%{color::leaderboard}%Deaths: %(yaml value "misc.deaths" from "stats") ? 0%" to {_lore::*}
-		add "%{color::leaderboard}%Total Points Earned: %(yaml value "points.totalpoints" from "stats") ? 0%" to {_lore::*}
-		add "%{color::leaderboard}%Points Spent: %(yaml value "points.pointsspent" from "stats") ? 0%" to {_lore::*}
-		add "%{color::leaderboard}%Mobs Killed: %(yaml value "misc.mobkills" from "stats") ? 0%" to {_lore::*}
-		add "%{color::leaderboard}%Common loot boxes opened: %(yaml value "lootboxes.commonlootboxesopened" from "stats") ? 0%" to {_lore::*}
-		add "%{color::leaderboard}%Rare loot boxes opened: %(yaml value "lootboxes.rarelootboxesopened" from "stats") ? 0%" to {_lore::*}
-		add "%{color::leaderboard}%Legendary Loot Boxes Opened: %(yaml value "lootboxes.legendarylootboxesopened" from "stats") ? 0%" to {_lore::*}
 		set slot 0 of {_inv} to book named "<!i><color:yellow><b>Tutorial" with lore returnTutorialMsg(true)
-		set slot 4 of {_inv} to skull of player named "<!i><color:yellow><b>Stats" with lore {_lore::*}
+		set slot 4 of {_inv} to skull of player named "<!i><color:yellow><b>Stats" with lore "%{color::desc}%Click here to view your stats on the website!" and "%{color::subdesc}%/stats"
 		set slot 11 of {_inv} to map named "<!i>%{color::menu}%<b>Leaderboard" with lore "%{color::desc}%Sends a link to the leaderboard", and "%{color::subdesc}%/leaderboard"
 		set slot 12 of {_inv} to command block named "<!i>%{color::menu}%<b>Settings" with lore "%{color::desc}%Opens the settings menu", and "%{color::subdesc}%/settings"
 		set slot 13 of {_inv} to emerald named "<!i>%{color::menu}%<b>Start Run" with lore "%{color::desc}%Start a new run", and "%{color::subdesc}%/start"
 		set slot 14 of {_inv} to enchanted book named "<!i>%{color::menu}%<b>Enchants" with lore "%{color::desc}%View all custom enchants", and "%{color::subdesc}%/enchants"
 		set slot 15 of {_inv} to flower banner pattern named "<!i>%{color::menu}%<b>Booster Cards" with lore "%{color::desc}%View all booster cards", and "%{color::subdesc}%/booster"
-
-		unload yaml "stats"
-
 
 command /setspawn:
 	permission: mineRush.admin
@@ -92,9 +78,10 @@ command /enchants:
 
 
 function setSpawnTab(p: player):
-	load yaml "mineRushData/playerData/%{_p}'s uuid%/stats.yaml" as "stats"
-	set {_p}'s tab list name to "%{_p}'s name% %{color::death}%☠ %(yaml value "misc.deaths" from "stats") ? 0% %{color::points} ? 0%$%shortNum(yaml value "points.totalpoints" from "stats")%"
-	unload yaml "stats"
+	execute "SELECT COALESCE(SUM(r.extracted = 0), 0) AS deaths, COALESCE(SUM(r.points + IF(r.extracted, 0, r.pointsspent)), 0) AS earned FROM players p LEFT JOIN runs r ON r.player_id = p.player_id WHERE p.uuid = ?" in {-minerushDatabase} with arguments "%{_p}'s uuid%" and store the result in {_stats::*}
+	set {_deaths} to {_stats::deaths::1} ? 0
+	set {_earned} to {_stats::earned::1} ? 0
+	set {_p}'s tab list name to "%{_p}'s name% %{color::death}%☠ %{_deaths}% %{color::points} ? 0%$%shortNum({_earned})%"
 
 command /setspawntab:
 	permission: op

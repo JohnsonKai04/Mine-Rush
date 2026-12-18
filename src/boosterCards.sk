@@ -115,39 +115,6 @@ function resetAttributes(p: player):
 	reset {_p}'s block break speed attribute
 	reset {_p}'s fall damage multiplier attribute
 
-function loadBoosterInfo(p: player):
-	load yaml "mineRushData/playerData/%{_p}'s uuid%/boosters.yaml" as "%{_p}%_booster"
-
-	loop {card::*}:
-		if yaml value "Card%loop-index%.level" from "%{_p}%_booster" is set:
-			set {boostercard::level::%{_p}%::%loop-index%} to ((yaml value "Card%loop-index%.level" from "%{_p}%_booster"))
-	set {boostercard::active::%{_p}%} to yaml value "ActiveCard" from "%{_p}%_booster"
-	set {boosterpacks::%{_p}%} to yaml value "boosterpacks" from "%{_p}%_booster"
-
-	save yaml "%{_p}%_booster"
-	unload yaml "%{_p}%_booster"
-
-# Used whenever we level up a card
-function levelupCard(p: player, ID: integer):
-	load yaml "mineRushData/playerData/%{_p}'s uuid%/boosters.yaml" as "%{_p}%_booster"
-
-	set yaml value "Card%{_ID}%.level" from "%{_p}%_booster" to retCardLevel({_p}, {_ID}) + 1
-	set {boostercard::level::%{_p}%::%{_ID}%} to retCardLevel({_p}, {_ID}) + 1
-
-	save yaml "%{_p}%_booster"
-	unload yaml "%{_p}%_booster"
-
-	#/playsound minecraft:ui.toast.challenge_complete
-
-function activateCard(p: player, ID: integer):
-	load yaml "mineRushData/playerData/%{_p}'s uuid%/boosters.yaml" as "%{_p}%_booster"
-	
-	set yaml value "ActiveCard" from "%{_p}%_booster" to {_ID}
-	set {boostercard::active::%{_p}%} to {_ID}
-
-	save yaml "%{_p}%_booster"
-	unload yaml "%{_p}%_booster"
-
 function retActiveCard(p: player) :: integer:
 	return {boostercard::active::%{_p}%}
 
@@ -158,19 +125,8 @@ function openBoosterPack(p: player):
 	if {boosterpacks::%{_p}%} is less than or equal to 0:
 		log("%{_p}% Has obtained a booster pack they should not have", "general", 2)
 
-
 	addBoosterPack({_p}, -1)
 	useBoosterPack({_p})
-
-function addBoosterPack(p: player, amount: integer):
-	load yaml "mineRushData/playerData/%{_p}'s uuid%/boosters.yaml" as "%{_p}%_booster"
-
-	set yaml value "boosterpacks" from "%{_p}%_booster" to {boosterpacks::%{_p}%} + {_amount}
-	set {boosterpacks::%{_p}%} to {boosterpacks::%{_p}%} + {_amount}
-
-	save yaml "%{_p}%_booster"
-	unload yaml "%{_p}%_booster"
-
 
 command /giveBoosterPack [<integer>]:
 	permission: op
@@ -178,13 +134,6 @@ command /giveBoosterPack [<integer>]:
 		addBoosterPack(player, arg-1)
 		loop {boosterpacks::%player%} times:
 			give player {customItem::boosterpack}
-
-command /resetBoostercards:
-	permission: op
-	trigger:
-		load yaml "mineRushData/playerData/%player's uuid%/boosters.yaml" as "%player%_booster"
-		delete yaml "%player%_booster"
-		delete {boostercard::level::%player%::*}
 
 function useBoosterPack(p: player):
 	set {openingBoosterPack::%{_p}%} to true
@@ -308,3 +257,37 @@ on damage of interaction:
 	if {boosterPackCard::%attacker%} is not set:
 		send "%{color::error}%This is not your booster pack!" to attacker
 		playErrorSound(attacker)
+
+
+
+
+# Used whenever we level up a card
+function levelupCard(p: player, ID: integer):
+	set {_level} to retCardLevel({_p}, {_ID}) + 1
+	set {boostercard::level::%{_p}%::%{_ID}%} to {_level}
+
+	transaction on {-minerushDatabase}:
+		execute "INSERT INTO players (uuid, username) VALUES (?, ?) ON DUPLICATE KEY UPDATE username = VALUES(username)" in {-minerushDatabase} with arguments "%{_p}'s uuid%", and name of {_p}
+		execute "INSERT INTO player_booster_cards (player_id, card_id, level) SELECT player_id, ?, ? FROM players WHERE uuid = ? ON DUPLICATE KEY UPDATE level = VALUES(level)" in {-minerushDatabase} with arguments {_ID}, {_level}, and "%{_p}'s uuid%"
+
+	#/playsound minecraft:ui.toast.challenge_complete
+
+function activateCard(p: player, ID: integer):
+	set {boostercard::active::%{_p}%} to {_ID}
+
+	transaction on {-minerushDatabase}:
+		execute "INSERT INTO players (uuid, username) VALUES (?, ?) ON DUPLICATE KEY UPDATE username = VALUES(username)" in {-minerushDatabase} with arguments "%{_p}'s uuid%", and name of {_p}
+		execute "UPDATE players SET active_card_id = ? WHERE uuid = ?" in {-minerushDatabase} with arguments {_ID}, and "%{_p}'s uuid%"
+
+function addBoosterPack(p: player, amount: integer):
+	set {boosterpacks::%{_p}%} to {boosterpacks::%{_p}%} + {_amount}
+
+	transaction on {-minerushDatabase}:
+		execute "INSERT INTO players (uuid, username) VALUES (?, ?) ON DUPLICATE KEY UPDATE username = VALUES(username)" in {-minerushDatabase} with arguments "%{_p}'s uuid%", and name of {_p}
+		execute "UPDATE players SET booster_packs = ? WHERE uuid = ?" in {-minerushDatabase} with arguments {boosterpacks::%{_p}%}, and "%{_p}'s uuid%"
+
+
+command /boosterpackinfo:
+	permission: admin
+	trigger:
+		send "You should have: %{boosterpacks::%player%}% booster packs" to player

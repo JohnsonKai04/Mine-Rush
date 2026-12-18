@@ -5,7 +5,7 @@ function setPrice(item: text, price: number):
 # Sets point value to given block
 function setPoints(block: text, points: number):
 	set {blockValue::%{_block}%} to {_points}
-	set yaml value "%{_block}%" from "points" to {_points}
+	execute "INSERT INTO block_points (item_name, points_per_unit) VALUES (?, ?) ON DUPLICATE KEY UPDATE points_per_unit = VALUES(points_per_unit)" in {-minerushDatabase} with arguments {_block}, and {_points}
 
 on skript start:
 	delete {queueMaxRuns}
@@ -352,7 +352,6 @@ on load:
 
 	# Points allocated by blocks in range from 1 - 1000. These are the points set BEFORE any multipliers
 	# Common blocks
-	load yaml "mineRushData/points.yaml" as "points"
 	setPoints("stone", 1)
 	setPoints("cobblestone", 1)
 	setPoints("dirt", 1)
@@ -400,4 +399,3 @@ on load:
 	setPoints("dripstone block", 4)
 	setPoints("clay", 5)
 	setPoints("spawner", 2000)
-	unload yaml "points"

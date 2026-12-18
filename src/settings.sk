@@ -8,18 +8,18 @@ command /settings:
 
 		
 function setDefaultSettings(p: player):
-	writeSetting({_p}, "volume", 0.5, false)
-	writeSetting({_p}, "chatEnchantNotif", 1, false)
-	writeSetting({_p}, "audioEnchantNotif", 1, false)
-	writeSetting({_p}, "lootboxAnimation", 1, false)
-	writeSetting({_p}, "startingMusic", 1, false)
-	writeSetting({_p}, "visualBlock", 1, false)
-	writeSetting({_p}, "audioBlock", 1, false)
-	writeSetting({_p}, "damageIndicator", 1, false)
-	writeSetting({_p}, "tutorial", 1, false)
-	writeSetting({_p}, "depthmeter", 1, false)
-	writeSetting({_p}, "nightvision", 1, false)
-	writeSetting({_p}, "tips", 1, false)
+	writeSetting({_p}, "volume", 0.5)
+	writeSetting({_p}, "chatEnchantNotif", 1)
+	writeSetting({_p}, "audioEnchantNotif", 1)
+	writeSetting({_p}, "lootboxAnimation", 1)
+	writeSetting({_p}, "startingMusic", 1)
+	writeSetting({_p}, "visualBlock", 1)
+	writeSetting({_p}, "audioBlock", 1)
+	writeSetting({_p}, "damageIndicator", 1)
+	writeSetting({_p}, "tutorial", 1)
+	writeSetting({_p}, "depthmeter", 1)
+	writeSetting({_p}, "nightvision", 1)
+	writeSetting({_p}, "tips", 1)
 	save "%{_p}'s uuid%.settings"
 
 
@@ -41,17 +41,10 @@ function openSettingsMenu(p: player):
 	set slot 26 of {_inv} to a barrier named "Reset All Settings To Default"
 	
 function returnSetting(p: player, setting: text) :: number:
-	if {setting::%{_p}%::%{_setting}%} is not set:
-		set {setting::%{_p}%::%{_setting}%} to yaml value "%{_setting}%" from "%{_p}'s uuid%.settings"
 	return {setting::%{_p}%::%{_setting}%}
 
-
-function writeSetting(p: player, setting: text, value: number, save: boolean = true):
-	set yaml value "%{_setting}%" from "%{_p}'s uuid%.settings" to {_value}
+function writeSetting(p: player, setting: text, value: number):
 	set {setting::%{_p}%::%{_setting}%} to {_value}
-	if {_save} is true:
-		save yaml "%{_p}'s uuid%.settings"
-
 
 function returnYesNo(val: number) :: text:
 	if {_val} is 1:

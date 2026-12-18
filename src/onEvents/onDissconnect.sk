@@ -1,4 +1,5 @@
 on disconnect:
-	unload yaml "%player's uuid%.settings"
+	saveSettingsToDb(player)
 	delete {setting::%player%::*}
-	delete {boostercard::%player%::*}
+	delete {boostercard::level::%player%::*}
+	delete {boostercard::active::%player%}

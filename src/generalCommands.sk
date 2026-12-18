@@ -99,13 +99,6 @@ function swapBooleanNum(v: integer) :: number:
 	else:
 		return 1
 
-
-command /printyamlcache:
-	permission: op
-	trigger:
-		send "%currently loaded yaml files%" to player
-
-
 function returnTutorialMsg(italic: boolean = false) :: texts:
 	set {_text::*} to {tutorialMsg} split at "|"
 	if {_italic} is true:
@@ -243,3 +236,8 @@ command /enchant <enchantment type>:
 	permission: op
 	trigger:
 		enchant player's tool with arg-1
+
+command /preloadworlds [<boolean>]:
+	permission: op
+	trigger:
+		set {preLoadWorlds} to arg-1
