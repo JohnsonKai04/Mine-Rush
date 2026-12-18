@@ -5,7 +5,6 @@ function setPrice(item: text, price: number):
 # Sets point value to given block
 function setPoints(block: text, points: number):
 	set {blockValue::%{_block}%} to {_points}
-	execute "INSERT INTO block_points (item_name, points_per_unit) VALUES (?, ?) ON DUPLICATE KEY UPDATE points_per_unit = VALUES(points_per_unit)" in {-minerushDatabase} with arguments {_block}, and {_points}
 
 on skript start:
 	delete {queueMaxRuns}
@@ -399,3 +398,14 @@ on load:
 	setPoints("dripstone block", 4)
 	setPoints("clay", 5)
 	setPoints("spawner", 2000)
+
+
+	set {_waited} to 0
+	while {-minerushDatabase} is not set:
+		if {_waited} >= 200:
+			send "[MineRush] No database connection, block_points not saved" to console
+			stop
+		wait 1 tick
+		add 1 to {_waited}
+	loop {blockValue::*}:
+		execute "INSERT INTO block_points (item_name, points_per_unit) VALUES (?, ?) ON DUPLICATE KEY UPDATE points_per_unit = VALUES(points_per_unit)" in {-minerushDatabase} with arguments loop-index, and loop-value

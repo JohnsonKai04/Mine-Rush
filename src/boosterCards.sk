@@ -268,7 +268,7 @@ function levelupCard(p: player, ID: integer):
 
 	transaction on {-minerushDatabase}:
 		execute "INSERT INTO players (uuid, username) VALUES (?, ?) ON DUPLICATE KEY UPDATE username = VALUES(username)" in {-minerushDatabase} with arguments "%{_p}'s uuid%", and name of {_p}
-		execute "INSERT INTO player_booster_cards (player_id, card_id, level) SELECT player_id, ?, ? FROM players WHERE uuid = ? ON DUPLICATE KEY UPDATE level = VALUES(level)" in {-minerushDatabase} with arguments {_ID}, {_level}, and "%{_p}'s uuid%"
+		execute "INSERT INTO player_booster_cards (player_id, card_id, level) SELECT player_id, ?, 1 FROM players WHERE uuid = ? ON DUPLICATE KEY UPDATE level = LEAST(level + 1, ?)" in {-minerushDatabase} with arguments {_ID}, "%{_p}'s uuid%", and {cardMaxLevel::%{_ID}%}
 
 	#/playsound minecraft:ui.toast.challenge_complete
 
@@ -284,8 +284,7 @@ function addBoosterPack(p: player, amount: integer):
 
 	transaction on {-minerushDatabase}:
 		execute "INSERT INTO players (uuid, username) VALUES (?, ?) ON DUPLICATE KEY UPDATE username = VALUES(username)" in {-minerushDatabase} with arguments "%{_p}'s uuid%", and name of {_p}
-		execute "UPDATE players SET booster_packs = ? WHERE uuid = ?" in {-minerushDatabase} with arguments {boosterpacks::%{_p}%}, and "%{_p}'s uuid%"
-
+		execute "UPDATE players SET booster_packs = GREATEST(COALESCE(booster_packs, 0) + ?, 0) WHERE uuid = ?" in {-minerushDatabase} with arguments {_amount}, and "%{_p}'s uuid%"
 
 command /boosterpackinfo:
 	permission: admin
