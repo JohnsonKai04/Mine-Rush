@@ -53,6 +53,9 @@ function bloodLustCard(p: player):
 # Implimented in endGame.sk
 function secondLife(p: player) :: boolean:
 	if retActiveCard({_p}) is 2:
+		if {keepDead::%{_p}%} is true:
+			delete {keepDead::%{_p}%}
+			return false
 		if {secondLifeUsed::%{_p}%} is not true:
 			chance of 50%:
 				set health of {_p} to 5

@@ -160,19 +160,19 @@ on place of chest:
 	if state(player) is 1:
 		if formatted name of event-block is formatted name of {lootBox::item::common}:
 			playLootBoxCommonAnimation(player, event-block, 1)
-			add 1 to {currentGameStats::%player%::lootboxes::commonLootBoxesOpened}
+			add 1 to {-currentGameStats::%player%::lootboxes::commonLootBoxesOpened}
 			wait 5 seconds
 			lootBoxRewardPoints(player, event-block, 1)
 
 		if formatted name of event-block is formatted name of {lootBox::item::rare}:
 			playLootBoxRareAnimation(player, event-block, 2)
-			add 1 to {currentGameStats::%player%::lootboxes::rareLootBoxesOpened}
+			add 1 to {-currentGameStats::%player%::lootboxes::rareLootBoxesOpened}
 			wait 7.1 seconds
 			lootBoxRewardPoints(player, event-block, 2)
 
 		if formatted name of event-block is formatted name of {lootBox::item::legendary}:
 			playLootBoxLegendaryAnimation(player, event-block, 3)
-			add 1 to {currentGameStats::%player%::lootboxes::legendaryLootBoxesOpened}
+			add 1 to {-currentGameStats::%player%::lootboxes::legendaryLootBoxesOpened}
 			wait 5.6 seconds
 			lootBoxRewardPoints(player, event-block, 3)
 
@@ -245,9 +245,9 @@ function lootBoxRewardPoints(p: player, b: block, m: integer):
 		give {_p} {_amount} of tnt
 		set {_text} to text component from "+%{_amount}% TNT"
 	else:
-		add {_points} to {currentGameStats::%{_p}%::points::points}
-		add {_points} to {currentGameStats::%{_p}%::points::totalPoints}
-		add {_points} to {currentGameStats::%{_p}%::lootboxes::lootBoxPoints}
+		add {_points} to {-currentGameStats::%{_p}%::points::points}
+		add {_points} to {-currentGameStats::%{_p}%::points::totalPoints}
+		add {_points} to {-currentGameStats::%{_p}%::lootboxes::lootBoxPoints}
 		set {_text} to text component from "+%{_points}%"
 		updatePointsBar({_p})
 	set {_color::*} to 3 random integers between 0 and 255

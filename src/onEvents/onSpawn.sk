@@ -32,4 +32,4 @@ on spawn:
 on death of mob:
 	if attacker is player:
 		if state(attacker) is 1:
-			add 1 to {currentGameStats::%attacker%::misc::mobKills}
+			add 1 to {-currentGameStats::%attacker%::misc::mobKills}

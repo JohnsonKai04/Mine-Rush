@@ -8,8 +8,8 @@ on death of player:
 			showDeathScreen(victim)
 			wait 5 seconds
 			kill victim
-			if {currentGameStats::%victim%::misc::extracted} is not true:
-				set {currentGameStats::%victim%::misc::extracted} to false
+			if {-currentGameStats::%victim%::misc::extracted} is not true:
+				set {-currentGameStats::%victim%::misc::extracted} to false
 			endGame(victim)
 	if state(victim) is 2:
 		set death message to deathMsg(victim, "%attacker%")
@@ -23,10 +23,10 @@ on right click on beacon:
 		playSoundRaw(player, "ui.toast.challenge_complete")
 		setState(player, 3)
 		deleteRun(returnWorldID(player))
-		set {currentGameStats::%player%::misc::extracted} to true
-		add {currentGameStats::%player%::points::pointsSpent} to {currentGameStats::%player%::points::points}
+		set {-currentGameStats::%player%::misc::extracted} to true
+		add {-currentGameStats::%player%::points::pointsSpent} to {-currentGameStats::%player%::points::points}
 		send " " to player
-		send "<b><gradient:#52F361:#02CEF6:#52F361>Extracting You Now good job %player%. Heres a Bonus For Your Efforts: %{currentGameStats::%player%::points::pointsSpent} ? 0%</gradient></b>" to player
+		send "<b><gradient:#52F361:#02CEF6:#52F361>Extracting You Now good job %player%. Heres a Bonus For Your Efforts: %{-currentGameStats::%player%::points::pointsSpent} ? 0%</gradient></b>" to player
 		send " " to player
 		wait 6 seconds
 		addBoosterPack(player, 1)
@@ -40,7 +40,9 @@ command /endGame:
 	aliases: /stopgame, /endrun, /finish, /leave
 	cooldown: 2 seconds
 	trigger:
-		if state(player) is 1: 
+		if state(player) is 1:
+			# Second life avoidence:
+			set {keepDead::%player%} to true
 			kill player
 		else:
 			send "%{color::error}%Error: you are not in a run" to player
@@ -54,7 +56,7 @@ function showDeathScreen(p: player):
 function deathMsg(p: player, k: text) :: text:
 	set {_msg} to a random element in {deathMsg::*}
 	replace all "[player]" with "%{_p}%" in {_msg}
-	replace all "[points]" with "%{currentGameStats::%{_p}%::points::points} ? 0%" in {_msg}
+	replace all "[points]" with "%{-currentGameStats::%{_p}%::points::points} ? 0%" in {_msg}
 	replace all "[killer]" with "%{_k}%" in {_msg}
 	replace all "[ranItem]" with "%random element of all available itemTypes%" in {_msg}
 	return "%{color::death}%☠ " + {_msg}
@@ -84,7 +86,8 @@ function endGame(p: player) :: boolean:
 function deletePlayerVariables(p: player):
 	# To account for database delays there is a locking system starting and ending in db.sk
 	if {playerSaveLock::%{_p}%} is true:
-		wait 10 seconds
+		set {playerDeleteLock::%{_p}%} to true
+		wait 5 seconds
 		
 	delete {difficulty::%{_p}%}
 	delete {pickaxe::tier::%{_p}%}
@@ -98,12 +101,13 @@ function deletePlayerVariables(p: player):
 	delete {enchantCostMultiplier::%{_p}%::*}
 	delete {secondLifeUsed::%{_p}%}
 	delete {spawnLocation::%{_p}%}
+	delete {playerDeleteLock::%{_p}%}
 
 
 function endMsg(p: player):
 	loop all players:
 		if loop-player is not {_p}:
-			send " %{color::leaderboardTitle}%ⓘ %{_p}% has finished a run with a grand total of %{currentGameStats::%{_p}%::points::points}% points!" to loop-player
+			send " %{color::leaderboardTitle}%ⓘ %{_p}% has finished a run with a grand total of %{-currentGameStats::%{_p}%::points::points}% points!" to loop-player
 	send " " to {_p}
 	send " %{color::leaderboardTitle}%Good job on completeing your run please wait a couple minutes for your run to be shown once it is available view it using this link <u><b>https://stats.notamelon.com/player/%{_p}%/recent</u>" to {_p}
 	send " " to {_p}

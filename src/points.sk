@@ -8,7 +8,7 @@ function addPoints(p: player, block: block) :: number:
 	if {ores::*} contains {_blockType}:
 		set {_isOre} to true
 	if {_isOre} is true:
-		add 1 to {currentGameStats::%{_p}%::ores::%{_blockType}%}
+		add 1 to {-currentGameStats::%{_p}%::ores::%{_blockType}%}
 		set {_blockType} to luckyMiner({_p}, {_block})
 		set {_streak} to streak({_p})
 		lootBoxCollector({_p})
@@ -18,8 +18,8 @@ function addPoints(p: player, block: block) :: number:
 	if {_points} is 0:
 		exit
 
-	add {_points} to {currentGameStats::%{_p}%::points::points}
-	add {_points} to {currentGameStats::%{_p}%::points::totalPoints}
+	add {_points} to {-currentGameStats::%{_p}%::points::points}
+	add {_points} to {-currentGameStats::%{_p}%::points::totalPoints}
 
 
 	# vein miner / oreDuplicate
@@ -27,7 +27,7 @@ function addPoints(p: player, block: block) :: number:
 		oreDuplicate({_p}, {_block})
 		veinMiner({_p}, {_block})
 	else:
-		add 1 to {currentGameStats::%{_p}%::blocks::%{_blockType}%}
+		add 1 to {-currentGameStats::%{_p}%::blocks::%{_blockType}%}
 
 	# Update BossBar
 	set {_streakPercentage} to {_streak} * 100
@@ -74,8 +74,8 @@ function playItemPickup(p: player):
 
 
 function updatePointsBar(p: player):
-	set title of {pointBar::%{_p}%} to colored "<b><gradient:#22F10C:#03B08D>Points: %{currentGameStats::%{_p}%::points::points} ? 0%</gradient></b>"
-	set {_p}'s tab list name to "%{_p}'s name% %{color::death}%⬆%{difficulty::%{_p}%} ? 1% %{color::points}%$%shortNum({currentGameStats::%{_p}%::points::points})%"
+	set title of {pointBar::%{_p}%} to colored "<b><gradient:#22F10C:#03B08D>Points: %{-currentGameStats::%{_p}%::points::points} ? 0%</gradient></b>"
+	set {_p}'s tab list name to "%{_p}'s name% %{color::death}%⬆%{difficulty::%{_p}%} ? 1% %{color::points}%$%shortNum({-currentGameStats::%{_p}%::points::points})%"
 
 
 function shortNum(n: number) :: text:
@@ -113,5 +113,5 @@ command /givepoints [<integer>]:
 		givePoints(player, arg-1)
 
 function givePoints(p: player, points: integer):
-	add {_points} to {currentGameStats::%{_p}%::points::points}
+	add {_points} to {-currentGameStats::%{_p}%::points::points}
 	updatePointsBar({_p})

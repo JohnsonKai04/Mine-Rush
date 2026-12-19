@@ -33,6 +33,13 @@ command /start:
 			removePlayerQueue(player)
 			delete {queueTimer}
 
+		# If previous run data is still being saved
+		if {playerDeleteLock::%player%} is true:
+			delete {startCooldown::%player%}
+			send "%{color::error}%Your previous game data is still being saved please wait a few seconds to start a new run." to player
+			playErrorSound(player)
+			stop
+
 
 
 		# Sets the world and the ID --------------------------------------------------------------------------------------
@@ -136,8 +143,8 @@ command /start:
 		updatePointsBar(player)
 
 		# Stats --------------------------------------------------------------------------------------
-		set {currentGameStats::%player%::misc::duration} to now
-		set {currentGameStats::%player%::misc::worldID} to returnWorldID(player)
+		set {-currentGameStats::%player%::misc::duration} to now
+		set {-currentGameStats::%player%::misc::worldID} to returnWorldID(player)
 
 		# Starts the difficulty timer (see difficulties.sk)
 		difficultyBegin(player)

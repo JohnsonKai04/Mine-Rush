@@ -22,15 +22,15 @@ command /shop:
 function chargePlayer(p: player, item: text, multiplier: number = 1) :: boolean:
 	if {_multiplier} is not set:
 		set {_multiplier} to 1
-	if ({cost::%{_item}%} * {_multiplier}) <= {currentGameStats::%{_p}%::points::points}:
+	if ({cost::%{_item}%} * {_multiplier}) <= {-currentGameStats::%{_p}%::points::points}:
 		# Add to stats
-		add 1 to {currentGameStats::%{_p}%::shop::%{_item}%}
+		add 1 to {-currentGameStats::%{_p}%::shop::%{_item}%}
 		
 		# Subtracts cost from balance
-		set {currentGameStats::%{_p}%::points::points} to round({currentGameStats::%{_p}%::points::points} - ({cost::%{_item}%} * {_multiplier}))
+		set {-currentGameStats::%{_p}%::points::points} to round({-currentGameStats::%{_p}%::points::points} - ({cost::%{_item}%} * {_multiplier}))
 
 		# Adds to stat
-		add ({cost::%{_item}%} * {_multiplier}) to {currentGameStats::%{_p}%::points::pointsSpent}
+		add ({cost::%{_item}%} * {_multiplier}) to {-currentGameStats::%{_p}%::points::pointsSpent}
 		playDing({_p})
 
 		# Updates boss bar
@@ -81,12 +81,13 @@ function purchaseArmor(p: player, item: text):
 	make {_p} execute command "/shop"
 
 # Param - _p: player buying
-# Param - _item: level of pickaxe they are buying
+# Param - _item: pickaxe the player currently has
+# Param - upgrade: The pickaxe the player is trying to buy
 # loops players inventory to find the pickaxe they have based off of the name, removes the old pickaxes and gives the new, updates the variable with their current pickaxe level
 function purchasePickaxe(p: player, item: text, upgrade: text):
 	set {_name::*} to {_upgrade} split at " "
 
-	if chargePlayer({_p}, {_item}) is true:
+	if chargePlayer({_p}, {_upgrade}) is true:
 		loop all items in the inventory of {_p}:
 			if uncolored name of loop-item is {_item}:
 				set {_slot} to index of loop-slot
@@ -95,9 +96,6 @@ function purchasePickaxe(p: player, item: text, upgrade: text):
 				set {pickaxe::tier::%{_p}%} to {_name::1}
 				set loop-item to air
 				set {_pickaxe} to unbreakable ({_upgrade} parsed as an item type) named {pickaxe::tier::%{_name::1}%}
-				# Custom skin
-				# if {_upgrade} is not "iron pickaxe", or "diamond pickaxe", or "netherite pickaxe":
-				# 	set {_pickaxe} to applyTexture({_pickaxe}, {_name::1})
 				set slot {_slot} of {_p} to {_pickaxe}
 				loop {_enchants::*}:
 					enchant loop-item-1 with loop-value-2
@@ -208,7 +206,7 @@ function purchaseCustomItem(p: player, item: item, cItem: text):
 			give {_p} {_item} named {customItem::wolf::name} with lore {customItem::wolf::lore}
 
 function openUtilityShop(p: player):
-	open chest inventory with 6 rows named "%{color::inventoryName}%Utility Shop, %{color::points}%%{currentGameStats::%{_p}%::points::points}%" to {_p}
+	open chest inventory with 6 rows named "%{color::inventoryName}%Utility Shop, %{color::points}%%{-currentGameStats::%{_p}%::points::points}%" to {_p}
 	set {_inv} to {_p}'s current inventory
 
 	# Blocks
@@ -230,7 +228,7 @@ function openUtilityShop(p: player):
 	set slot 42 of {_inv} to golden apple named "<!i><b>Golden Head</b>" with lore "%{color::desc}%Cost: %{color::points}%%{cost::ghead}% Points"
 
 function openUpgradeShop(p: player):
-	open chest inventory with 6 rows named "%{color::inventoryName}%Upgrade Shop, %{color::points}%%{currentGameStats::%{_p}%::points::points}%" to {_p}
+	open chest inventory with 6 rows named "%{color::inventoryName}%Upgrade Shop, %{color::points}%%{-currentGameStats::%{_p}%::points::points}%" to {_p}
 	set {_inv} to {_p}'s current inventory
 
 	# Pickaxes
