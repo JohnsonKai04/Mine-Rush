@@ -1,4 +1,6 @@
 on inventory click:
+	if click type is shift+lmb or shift+rmb:
+		cancel event
 	if type of event-inventory is not player inventory:
 		set {_name} to uncolored name of event-inventory
 		set {_item} to uncolored name of event-item
@@ -8,7 +10,7 @@ on inventory click:
 		if {_name} is "Booster Cards":
 			cancel event
 			if state(player) is 1:
-				send "<gradient:#F10C31:#8F1D26> Error: You cannot enable booster cards while in a run </gradient>" to {_p}
+				send "<gradient:#F10C31:#8F1D26> Error: You cannot enable booster cards while in a run </gradient>" to player
 				playErrorSound(player)
 				stop
 			if event-item is set:

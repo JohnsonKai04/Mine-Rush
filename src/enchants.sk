@@ -19,7 +19,6 @@ function veinMiner(p: player, b: block):
 				make 50 of block particle using {_blockType} at location of {_loopBlock}
 				play sound (break sound of {_blockType}) at location of {_loopBlock}
 				set block at location of {_loopBlock} to air
-				
 
 function streak(p: player) :: number:
 	chance of {streak::chance::%{customEnchantTier::%{_p}%::streak}%}:
@@ -93,7 +92,7 @@ function fireball(p: player):
 		if {cooldown::fireball::%{_p}%} is not set:
 			spawn fireball 1 block above and 2 blocks infront of {_p} with nbt from "{ExplosionPower:%{fireball::size::%{customEnchantTier::%{_p}%::fireball}%}%}"
 			set {cooldown::fireball::%{_p}%} to now
-		if difference between now and {cooldown::fireball::%{_p}%} is more than 60 seconds:
+		else if difference between now and {cooldown::fireball::%{_p}%} is more than 60 seconds:
 			spawn fireball 1 block above and 2 blocks infront of {_p} with nbt from "{ExplosionPower:%{fireball::size::%{customEnchantTier::%{_p}%::fireball}%}%}"
 			set {cooldown::fireball::%{_p}%} to now
 		else:

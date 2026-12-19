@@ -93,8 +93,6 @@ on load:
 	add "deepslate diamond ore" to {ores::*}
 	add "emerald ore" to {ores::*}
 	add "deepslate emerald ore" to {ores::*}
-	add "nether quartz ore" to {ores::*}
-	add "nether gold ore" to {ores::*}
 	add "ancient debris" to {ores::*}
 
 	# Pickaxe Names
@@ -309,7 +307,7 @@ on load:
 	setPrice("tnt", 600)
 	setPrice("wolf", 200)
 	setPrice("shield", 300)
-	setPrice("iron golem", 600)
+	setPrice("iron golem spawn egg", 600)
 
 	# Pickaxes
 	setPrice("iron pickaxe", 300)
@@ -385,9 +383,7 @@ on load:
 	setPoints("deepslate diamond ore", 80)
 	setPoints("emerald ore", 100)
 	setPoints("deepslate emerald ore", 800)
-	setPoints("nether gold ore", 25)
-	setPoints("ancient debris", 600)
-	setPoints("quartz ore", 20)
+	setPoints("ancient debris", 8000)
 
 	# Utility / special
 	setPoints("obsidian", 40)

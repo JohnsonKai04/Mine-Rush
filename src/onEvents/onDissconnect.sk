@@ -1,5 +1,9 @@
 on disconnect:
+	if state(player) is 1:
+		saveRunToDatabase({_p})
+		deletePlayerVariables({_p})
 	saveSettingsToDb(player)
 	delete {setting::%player%::*}
 	delete {boostercard::level::%player%::*}
 	delete {boostercard::active::%player%}
+	delete {openingBoosterPack::%player%}

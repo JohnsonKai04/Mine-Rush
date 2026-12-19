@@ -6,6 +6,8 @@ function saveRunToDatabase(p: player):
 		delete {currentGameStats::%{_p}%::*}
 		exit
 
+	set {playerSaveLock::%{_p}%} to true
+
 	set {_playerUuid} to "%{_p}'s uuid%"
 	set {_playerName} to "%{_p}'s name%"
 	set {_pointsEarned} to {currentGameStats::%{_p}%::points::points} ? 0
@@ -52,6 +54,7 @@ function saveRunToDatabase(p: player):
 	else if {_insertedRunCount} is not 1:
 		send "Run upload for %{_playerName}% inserted no run" to console
 
+	set {playerSaveLock::%{_p}%} to true
 	refreshTopPlayers()
 
 

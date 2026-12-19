@@ -22,7 +22,7 @@ on spawn:
 			set event-entity's generic movement speed attribute to ({_speed} * {difficultyMultiplier}^({difficulty::%{_p}%} - 1))
 			set event-entity's attack damage attribute to ({_damage} * {difficultyMultiplier}^({difficulty::%{_p}%} - 1))
 			heal event-entity
-			make last spawned entity despawn on chunk unload
+			make event-entity despawn on chunk unload
 		else:
 			cancel event
 	if event-spawnreason is natural:

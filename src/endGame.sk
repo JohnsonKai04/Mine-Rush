@@ -77,14 +77,15 @@ function endGame(p: player) :: boolean:
 	# Sets the state of the player to be in the lobby
 	setState({_p}, 0)
 
-	# Resets players attributes added from boostercards
-	resetAttributes({_p})
-
 	# Endgame has already passed
 	return true
 
 
 function deletePlayerVariables(p: player):
+	# To account for database delays there is a locking system starting and ending in db.sk
+	if {playerSaveLock::%{_p}%} is true:
+		wait 10 seconds
+		
 	delete {difficulty::%{_p}%}
 	delete {pickaxe::tier::%{_p}%}
 	delete {sword::tier::%{_p}%}
@@ -104,6 +105,6 @@ function endMsg(p: player):
 		if loop-player is not {_p}:
 			send " %{color::leaderboardTitle}%ⓘ %{_p}% has finished a run with a grand total of %{currentGameStats::%{_p}%::points::points}% points!" to loop-player
 	send " " to {_p}
-	send " %{color::leaderboardTitle}%Good job on completeing your run please wait a couple minutes for your run to be shown once it is available view it using this link <u>https://stats.notamelon.com/run/%{runCounter}%</u>." to {_p}
+	send " %{color::leaderboardTitle}%Good job on completeing your run please wait a couple minutes for your run to be shown once it is available view it using this link <u><b>https://stats.notamelon.com/player/%{_p}%/recent</u>" to {_p}
 	send " " to {_p}
 	playDing({_p})

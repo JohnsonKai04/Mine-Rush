@@ -11,6 +11,7 @@ function state(p: player) :: number:
 function setState(p: player, n: integer):
 	set {state::%{_p}%} to {_n}
 	if {_n} is 0: # In Lobby
+		resetAttributes({_p})
 		delete {_p}'s active potion effects
 		clear {_p}'s inventory
 		set {_p}'s gamemode to adventure

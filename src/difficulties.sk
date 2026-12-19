@@ -83,6 +83,8 @@ function beginDifficulty6(p: player):
 	play sound "item.goat_horn.sound.5" with volume returnSetting({_p}, "volume") at {_p}
 	wait 30 seconds
 
+	if state({_p}) is not 1:
+		stop
 	apply infinite poison to {_p}:
 		hide the particles
 		hide the icon

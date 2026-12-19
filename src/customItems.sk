@@ -10,7 +10,7 @@ on place of tnt:
 on fishing rod cast:
 	if uncolored name of player's tool is uncolored {customItem::grappling hook::Name}:
 		set {_true} to true
-		while {_true} is true:
+		loop 40 times:
 			set {_loc} to location of fishing hook
 			set {_block} to block below {_loc}
 			if {_block} is solid:
@@ -20,6 +20,7 @@ on fishing rod cast:
 				set {inFlight::%player%} to true
 				stop
 			wait 5 ticks
+
 		
 # Prevents grappling hook from doing damage to player
 on damage:
@@ -229,6 +230,9 @@ function playLootBoxLegendaryAnimation(p: player, b: block, m: integer):
 
 
 function lootBoxRewardPoints(p: player, b: block, m: integer):
+	# makes sure lootbox points dont get rewarded to the player if they die
+	if state({_p}) is not 1:
+		stop
 	if {_m} is 1:
 		set {_points} to a random integer between {lootBox::min::common} and {lootBox::max::common}
 	else if {_m} is 2:
@@ -242,7 +246,7 @@ function lootBoxRewardPoints(p: player, b: block, m: integer):
 		set {_text} to text component from "+%{_amount}% TNT"
 	else:
 		add {_points} to {currentGameStats::%{_p}%::points::points}
-		add {_points} to {currentGameStats::%{_p}%::totalPoints}
+		add {_points} to {currentGameStats::%{_p}%::points::totalPoints}
 		add {_points} to {currentGameStats::%{_p}%::lootboxes::lootBoxPoints}
 		set {_text} to text component from "+%{_points}%"
 		updatePointsBar({_p})

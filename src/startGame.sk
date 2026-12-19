@@ -39,6 +39,7 @@ command /start:
 		if {debugMode::%player%} is true:
 			set {_ID} to -1
 			set {_world} to location(0,{spawningHeight},0, world("dev_overworld"))
+			delete {startCooldown::%player%}
 			send "Sending to dev world" to player
 			givePoints(player, 25000000)
 		else:
@@ -49,7 +50,7 @@ command /start:
 				stop
 			givePoints(player, 0)
 			delete {worldArray::%{_ID}%}
-			delete {startCooldown::%player%}
+
 
 		# Begins teleporting the player --------------------------------------------------------------------------------------
 		send title "<b><color:#00FF3B>Starting in 5...</color></b>" to player

@@ -46,7 +46,7 @@ command /booster:
 # Implimented in onDamage.sk
 function bloodLustCard(p: player):
 	if retActiveCard({_p}) is 1:
-		chance of (5 * {unlockedCard::%{_p}%::1})%:
+		chance of (5 * retCardLevel({_p}, 1))%:
 			apply potion effect of strength to {_p} for 10 seconds:
 				hide particles
 
@@ -73,16 +73,16 @@ function extractionExpertCard(p: player):
 # Implimented in startGame.sk
 function headMasterCard(p: player):
 	if retActiveCard({_p}) is 4:
-		loop ({unlockedCard::%{_p}%::4} * 2) times:
+		loop (retCardLevel({_p}, 4) * 2) times:
 			give {_p} skull of ({goldenSkullPlayerName} parsed as offline player) named {customItem::ghead::name} with lore {customItem::ghead::lore}
 
 function speedCard(p: player):
 	if retActiveCard({_p}) is 5:
-		set {_p}'s movement speed attribute to (0.1 + (0.005 * ({unlockedCard::%{_p}%::5} ? 0)))
+		set {_p}'s movement speed attribute to (0.1 + (0.005 * (retCardLevel({_p}, 5) ? 0)))
 
 function healthCard(p: player):
 	if retActiveCard({_p}) is 6:
-		set {_p}'s max health attribute to (20 + (({unlockedCard::%{_p}%::6} ? 0) * 2))
+		set {_p}'s max health attribute to (20 + ((retCardLevel({_p}, 6) ? 0) * 2))
 
 function stepCard(p: player):
 	if retActiveCard({_p}) is 7:
@@ -96,15 +96,15 @@ function minionCard(p: player):
 
 function reachCard(p: player):
 	if retActiveCard({_p}) is 9:
-		set {_p}'s block interaction range attribute to (4.5 + (0.5 * ({unlockedCard::%{_p}%::9} ? 0)))
+		set {_p}'s block interaction range attribute to (4.5 + (0.5 * (retCardLevel({_p}, 9) ? 0)))
 
 function efficiencyCard(p: player):
 	if retActiveCard({_p}) is 10:
-		set {_p}'s block break speed attribute to (1 + (0.1 * ({unlockedCard::%{_p}%::10} ? 0)))
+		set {_p}'s block break speed attribute to (1 + (0.1 * (retCardLevel({_p}, 10) ? 0)))
 
 function falldamageCard(p: player):
 	if retActiveCard({_p}) is 11:
-		set {_p}'s fall damage multiplier attribute to (1 - (0.25 * ({unlockedCard::%{_p}%::11} ? 0)))
+		set {_p}'s fall damage multiplier attribute to (1 - (0.25 * (retCardLevel({_p}, 11) ? 0)))
 
 function resetAttributes(p: player):
 	reset {_p}'s movement speed attribute
@@ -124,6 +124,7 @@ function retCardLevel(p: player, ID: integer) :: integer:
 function openBoosterPack(p: player):
 	if {boosterpacks::%{_p}%} is less than or equal to 0:
 		log("%{_p}% Has obtained a booster pack they should not have", "general", 2)
+		stop
 
 	addBoosterPack({_p}, -1)
 	useBoosterPack({_p})

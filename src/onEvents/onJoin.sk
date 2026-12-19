@@ -16,9 +16,6 @@ on join:
 
 	if state(player) is 1:
 		send "<b><gradient:#F10C31:#8F1D26>You disconnected causing the run to explode!</gradient></b>" to player
-		wait 2 seconds
-		kill player
-		exit
 
 	wait 1 tick
 	setState(player, 0)

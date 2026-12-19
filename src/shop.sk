@@ -89,6 +89,7 @@ function purchasePickaxe(p: player, item: text, upgrade: text):
 	if chargePlayer({_p}, {_item}) is true:
 		loop all items in the inventory of {_p}:
 			if uncolored name of loop-item is {_item}:
+				set {_slot} to index of loop-slot
 				loop enchantments of loop-item:
 					add loop-value-2 to {_enchants::*}
 				set {pickaxe::tier::%{_p}%} to {_name::1}
@@ -97,7 +98,7 @@ function purchasePickaxe(p: player, item: text, upgrade: text):
 				# Custom skin
 				# if {_upgrade} is not "iron pickaxe", or "diamond pickaxe", or "netherite pickaxe":
 				# 	set {_pickaxe} to applyTexture({_pickaxe}, {_name::1})
-				give {_pickaxe} to {_p}
+				set slot {_slot} of {_p} to {_pickaxe}
 				loop {_enchants::*}:
 					enchant loop-item-1 with loop-value-2
 				loop {customEnchantTier::%{_p}%::*}:
