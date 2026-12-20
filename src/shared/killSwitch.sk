@@ -18,12 +18,6 @@ on tab complete of "/killswitch":
 	if player has permission "mineRush.admin":
 		set tab completion to "reset" and "start" and "shop" and "settings" and "veinMiner" and "streak" and "oreDuplicate" and "luckyMiner" and "lootBoxCollector" and "hungryMiner" and "fireball" and "ghook" and "ghead" and "boosterMenu" and "join" and "leaderboard"
 
-
-command /checkVariable [<text>]:
-	permission: op
-	trigger:
-		send "%{%arg-1%}%" to player
-
 function killSwitchMsg(p: player):
 	send "%{color::error}%The action you are trying to do has been disabled please contact the owner for more details. Sorry for the inconvenience." to {_p}
 	playErrorSound({_p})

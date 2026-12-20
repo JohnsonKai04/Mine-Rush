@@ -1,7 +1,6 @@
 function playDing(p: player):
 	playSound({_p}, "entity.experience_orb.pickup", -1, 1)
 
-
 function playErrorSound(p: player):
 	playSound({_p}, "block.note_block.bass", -1, 1)
 

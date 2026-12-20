@@ -4,22 +4,6 @@ command /tpworld [<integer>]:
 		loadRun(arg-1)
 		teleport player to location(0,100,0, world("run_%arg-1%_overworld"))
 
-command /generatedevworld:
-	permission: op
-	trigger:
-		set {_timer} to now
-		wait 1 tick
-		set {_w} to a new world creator with key "dev:overworld"
-		set environment of {_w} to overworld
-		load world from creator {_w}
-
-		set {_world} to world "dev_overworld"
-		setGamerules({_world})
-
-		async load chunks within location(500, 0, 500, {_world}) and location(-500, 0, -500, {_world})
-
-		send "Dev world has been created this took %difference between now and {_timer}%" to player
-
 
 function retRunLoc(ID: integer) :: location:
 	return location(0,150,0, world("run_%{_ID}%_overworld"))
@@ -62,7 +46,6 @@ command /updateworldarray [<integer>] [<integer>]:
 	permission: console
 	trigger:
 		set {worldArray::%arg-1%} to false
-		set {genServerWorldAmount} to arg-2
 
 
 function deleteRun(ID: integer):
@@ -88,3 +71,8 @@ function loadAllWorlds():
 		setGamerules(world "run_%loop-index%_overworld")
 		set {worldArray::%loop-index%} to true
 		wait 20 ticks
+
+# Loads every generated run world once the server has finished starting.
+on skript start:
+	wait 30 seconds
+	loadAllWorlds()

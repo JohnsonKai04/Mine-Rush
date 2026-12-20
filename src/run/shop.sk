@@ -6,9 +6,9 @@ command /shop:
 			stop
 
 		if state(player) is not 1:
-			if {debugMode::%player%} is not true:
-				send "%{color::error}%Error: This command can only be used when the game has been started" to player
-				stop
+			# if {debugMode::%player%} is not true:
+			send "%{color::error}%Error: This command can only be used when the game has been started" to player
+			stop
 
 		open chest inventory with 3 rows named formatted "%{color::inventoryName}%Shop" to player
 		set {_inv} to player's current inventory

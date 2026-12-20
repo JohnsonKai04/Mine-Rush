@@ -1,12 +1,3 @@
-# Prevents the player from droping items
-on drop:
-	loop {DropBlacklist::*}:
-		if unformatted name of event-item is unformatted loop-value:
-			cancel event
-			exit
-	if state(player) is 4:
-		cancel event
-
 # Awards points to the nearest player when an explosion happens
 on explosion:
 	set {_p} to nearest player in radius 50 around event-position
@@ -49,7 +40,6 @@ on rightclick on barrel or decorated pot or flower pot or cow:
 on break of decorated pot:
 	cancel event
 
-
 on player move:
 	if state(player) is 1:
 		if returnSetting(player, "depthmeter") is 1:
@@ -74,13 +64,6 @@ on player move:
 				set line 5 of player's fastboard to mini message from "%{_color}%  |  "
 				set line 6 of player's fastboard to mini message from "%{_color}%  ⊢  %{_y2m}% "
 				set line 7 of player's fastboard to mini message from "%{_color}%  |  "
-
-
-# Prevent the player from using beds
-on respawn:
-	teleport player to {lobbySpawnLoc}
-	wait 1 tick
-
 
 function returnDepthColor(y: number) :: text:
 	if {_y} > 20:

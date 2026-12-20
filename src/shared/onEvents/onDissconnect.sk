@@ -1,9 +1,4 @@
 on disconnect:
-	if state(player) is 1:
-		saveRunToDatabase(player)
-		deletePlayerVariables(player)
-		deleteRun(returnWorldID(player))
-		setState(player, 0)
 	saveSettingsToDb(player)
 	delete {setting::%player%::*}
 	delete {boostercard::level::%player%::*}

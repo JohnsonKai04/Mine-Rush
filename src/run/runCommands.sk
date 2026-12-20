@@ -1,0 +1,29 @@
+command /setdifficulty [<number>]:
+	permission: mineRush.admin
+	trigger:
+		set {difficulty::%player%} to arg-1
+		send "Difficulty set to: %arg-1%" to player
+on tab complete of "/setdifficulty":
+	set tab completion to "1" and "2" and "3" and "4" and "5" and "6"
+
+
+command /givelootbox [<text>]:
+	permission: mineRush.admin
+	trigger:
+		loop 16 times:
+			give player {lootBox::item::%arg-1%}
+on tab complete of "/givelootbox":
+	set tab completion to "common" and "rare" and "legendary"
+
+
+on player stop spectating:
+	if {spectating::%player%} is set:
+		log("%player% stopped spectating %{spectating::%player%}%")
+		teleport player to {lobbySpawnLoc}
+		set gamemode of player to adventure
+		wait 1 tick
+		delete {spectating::%player%}
+
+on start spectating:
+	if {spectating::%player%} is not set:
+		cancel event

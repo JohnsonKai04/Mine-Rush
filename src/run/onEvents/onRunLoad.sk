@@ -1,0 +1,118 @@
+on load:
+	# Drop blacklist
+	set {DropBlacklist::*} to {pickaxe::tier::stone}
+	add {pickaxe::tier::iron} to {DropBlacklist::*}
+	add {pickaxe::tier::diamond} to {DropBlacklist::*}
+	add {pickaxe::tier::netherite} to {DropBlacklist::*}
+	add {sword::tier::stone} to {DropBlacklist::*}
+	add {sword::tier::iron} to {DropBlacklist::*}
+	add {sword::tier::diamond} to {DropBlacklist::*}
+	add {sword::tier::netherite} to {DropBlacklist::*}
+	add {customItem::shop::name} to {DropBlacklist::*}
+
+	# General
+	set {mobSpawnMaxHeight} to 10 # Mobs spawned x blocks above the player will despawn
+	set {difficultyMultiplier} to 1.25
+	set {pointMultiplier} to 1.0 # the base multiplier 
+	set {spawningHeight} to 150 # the hight at which the player spawns once entering the game
+
+
+	# Prices
+	# General
+	setPrice("cooked beef", 150)
+	setPrice("ladder", 90)
+	setPrice("wind charge", 350)
+	setPrice("andesite", 100)
+	setPrice("torch", 50)
+	setPrice("water bucket", 100)
+	setPrice("scaffolding", 100)
+	setPrice("tnt", 600)
+	setPrice("wolf", 200)
+	setPrice("shield", 300)
+	setPrice("iron golem spawn egg", 600)
+
+	# Pickaxes
+	setPrice("iron pickaxe", 300)
+	setPrice("diamond pickaxe", 600)
+	setPrice("netherite pickaxe", 2000)
+
+	# Swords
+	setPrice("stone sword", 600)
+	setPrice("iron sword", 800)
+	setPrice("diamond sword", 2000)
+	setPrice("netherite sword", 6000)
+
+	# Armor
+	setPrice("leather armor", 500)
+	setPrice("iron armor", 1000)
+	setPrice("diamond armor", 2000)
+
+	# Enchants
+	setPrice("efficiency", 100)
+	setPrice("protection", 100)
+	setPrice("thorns", 100)
+	setPrice("sharpness", 100)
+	setPrice("knockback", 100)
+	setPrice("fire aspect", 100)
+	setPrice("sweeping edge", 100)
+
+	# custom enchants
+	setPrice("veinMiner", 2500)
+	setPrice("streak", 10000)
+	setPrice("oreDuplicate", 2000)
+	setPrice("luckyMiner", 1000)
+	setPrice("lootBoxCollector", 5000)
+	setPrice("hungryMiner", 800)
+	setPrice("fireball", 5000)
+
+	# Custom Items
+	setPrice("ghead", 150)
+	setPrice("grappling hook", 1000)
+
+	# Points allocated by blocks in range from 1 - 1000. These are the points set BEFORE any multipliers
+	# Common blocks
+	setPoints("stone", 1)
+	setPoints("cobblestone", 1)
+	setPoints("dirt", 1)
+	setPoints("grass block", 1)
+	setPoints("sand", 1)
+	setPoints("gravel", 1)
+	setPoints("diorite", 1)
+	setPoints("andesite", 1)
+	setPoints("granite", 1)
+	setPoints("deepslate", 1)
+	setPoints("tuff", 1)
+
+	# Basic ores
+	setPoints("coal ore", 8)
+	setPoints("deepslate coal ore", 10)
+	setPoints("iron ore", 15)
+	setPoints("deepslate iron ore", 18)
+	setPoints("raw iron block", 150)
+	setPoints("copper ore", 8)
+	setPoints("deepslate copper ore", 10)
+	setPoints("raw copper block", 100)
+	setPoints("gold ore", 30)
+	setPoints("deepslate gold ore", 35)
+	setPoints("raw gold block", 200)
+	setPoints("redstone ore", 25)
+	setPoints("deepslate redstone ore", 30)
+	setPoints("lapis ore", 35)
+	setPoints("deepslate lapis ore", 40)
+
+	# Rare ores
+	setPoints("diamond ore", 70)
+	setPoints("deepslate diamond ore", 80)
+	setPoints("emerald ore", 100)
+	setPoints("deepslate emerald ore", 800)
+	setPoints("ancient debris", 8000)
+
+	# Utility / special
+	setPoints("obsidian", 40)
+	setPoints("amethyst block", 20)
+	setPoints("amethyst cluster", 25)
+	setPoints("calcite", 10)
+	setPoints("basalt", 5)
+	setPoints("dripstone block", 4)
+	setPoints("clay", 5)
+	setPoints("spawner", 2000)

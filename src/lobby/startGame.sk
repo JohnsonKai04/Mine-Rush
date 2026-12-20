@@ -19,20 +19,6 @@ command /start:
 			delete {startCooldown::%player%}
 			stop
 
-		# If queue is active
-		if {queueMaxRuns} is set:
-			if retPlaceQueue(player) is 0:
-				addPlayerQueue(player)
-				sendQueueMsg(player)
-			if allowNewRun() is not true:
-				sendQueueMsg(player)
-				stop
-			if retNextPlayer() is not player:
-				sendQueueMsg(player)
-				stop
-			removePlayerQueue(player)
-			delete {queueTimer}
-
 		# If previous run data is still being saved
 		if {playerDeleteLock::%player%} is true:
 			delete {startCooldown::%player%}
@@ -40,124 +26,9 @@ command /start:
 			playErrorSound(player)
 			stop
 
+		# TODO priority fill: pick the emptiest run server instead of always run1
+		connect player to server "run1"
 
-
-		# Sets the world and the ID --------------------------------------------------------------------------------------
-		if {debugMode::%player%} is true:
-			set {_ID} to -1
-			set {_world} to location(0,{spawningHeight},0, world("dev_overworld"))
-			delete {startCooldown::%player%}
-			send "Sending to dev world" to player
-			givePoints(player, 25000000)
-		else:
-			set {_ID} to retNextRunID()
-			if {_ID} is not set:
-				send "%{msg::error}% There are no generated worlds avalible to play on please notify NotAWatermelon as this is a bug" to player
-				log("%player% tried to start a run but there were no avalible worlds", "generic", 2)
-				stop
-			givePoints(player, 0)
-			delete {worldArray::%{_ID}%}
-
-
-		# Begins teleporting the player --------------------------------------------------------------------------------------
-		send title "<b><color:#00FF3B>Starting in 5...</color></b>" to player
-		playDing(player)
-		wait 1 second
-
-		send title "<b><color:#E7FF00>Starting in 4...</color></b>" to player
-		playDing(player)
-		wait 1 second
-
-		send title "<b><color:#FFC400>Starting in 3...</color></b>" to player
-		apply potion effect of blindness to the player for 6 seconds:
-			hide particles
-			hide icon
-		playDing(player)
-		wait 1 second
-
-		send title "<b><color:#FF7200>Starting in 2...</color></b>" to player
-		playDing(player)
-		wait 1 second
-
-		send title "<b><color:#FF3E00>Starting in 1...</color></b>" to player
-		playDing(player)
-		wait 1 second
-
-		send title "<b><rainbow>Good Luck</rainbow></b>" to player
-		playDing(player)
-		wait 0.4 seconds
-		playDing(player)
-		wait 0.4 seconds
-		playDing(player)
-		wait 0.2 seconds
-		apply potion effect of slow falling to the player for 90 seconds:
-			hide particles
-			hide icon
-
-		# All checks have passed and the player is considered in game
-		setState(player, 1)
-
-		# Teleports player to world --------------------------------------------------------------------------------------
-		loadRun({_ID})
-		if {_world} is not set:
-			set {_world} to retRunLoc({_ID})
-		teleport player to {_world}
-		log("%player% is starting run with world ID %{_ID}%")
-
-		# removes players slow falling when hitting the ground
-		asyncAircheck(player)
-		set gamemode of player to survival
-		make player vulnerable
-		heal player
-		feed player
-		if returnSetting(player, "nightvision") is 1:
-			apply potion effect of night vision to the player for 60 minutes:
-				hide particles
-				hide icon
-
-		# Items --------------------------------------------------------------------------------------
-		give nether star named {customItem::shop::name} to player
-		set {_pickaxe} to unbreakable stone pickaxe named {pickaxe::tier::stone}
-		add hide unbreakable to item flags of {_pickaxe}
-		add hide attributes to item flags of {_pickaxe}
-		give {_pickaxe} to player
-		give 16 cooked beef to player
-
-		# Booster card implimentation --------------------------------------------------------------------------------------
-		extractionExpertCard(player)
-		headMasterCard(player)
-
-		speedCard(player)
-		healthCard(player)
-		stepCard(player)
-		minionCard(player)
-		reachCard(player)
-		efficiencyCard(player)
-		falldamageCard(player)
-
-		# Boss bar --------------------------------------------------------------------------------------
-		set {pointBar::%player%} to a green boss bar
-		set progress of {pointBar::%player%} to 0
-		set style of {pointBar::%player%} to solid
-		add player to viewer of {pointBar::%player%}
-		updatePointsBar(player)
-
-		# Stats --------------------------------------------------------------------------------------
-		set {-currentGameStats::%player%::misc::duration} to now
-		set {-currentGameStats::%player%::misc::worldID} to returnWorldID(player)
-
-		# Starts the difficulty timer (see difficulties.sk)
-		difficultyBegin(player)
-
-		wait 3 seconds
-		loopMusic(player)
-
-
-function asyncAircheck(p: player):
-	wait 1 tick
-	while block below {_p} is air:
-		wait 10 ticks
-	remove slow falling from {_p}'s active potion effects
 
 command /clearcooldown [<player>]:
 	permission: op

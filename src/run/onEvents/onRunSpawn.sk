@@ -1,8 +1,3 @@
-on pre creature spawn of a slime or animal:
-	abort creature spawn
-	cancel event
-
-
 on spawn:
 	if event-entity is a monster:
 		set {_p} to nearest player in radius 80 around event-entity

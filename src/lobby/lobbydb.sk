@@ -1,0 +1,13 @@
+function refreshTopPlayers():
+	execute "SELECT players.username AS topPlayerName, runs.points AS topPlayerPoints FROM runs JOIN players ON players.player_id = runs.player_id WHERE players.blacklisted = 0 ORDER BY runs.points DESC, runs.played_at ASC LIMIT 3" in {-minerushDatabase} and store the result in {_topResult::*}
+	if last sql error is set:
+		send "Top players refresh failed: %last sql error%" to console
+		exit
+	loop {_topResult::topPlayerName::*}:
+		set {topPlayer::%loop-index%} to loop-value
+		set {topPoints::%loop-index%} to {_topResult::topPlayerPoints::%loop-index%}
+
+command /refreshTopPlayers:
+	permission: op
+	trigger:
+		refreshTopPlayers()

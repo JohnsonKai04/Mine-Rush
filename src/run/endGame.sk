@@ -83,6 +83,11 @@ function endGame(p: player) :: boolean:
 	return true
 
 
+# On a run server, "back to the lobby" means sending the player to the lobby server.
+function enterLobby(p: player):
+	connect {_p} to server "lobby"
+
+
 function deletePlayerVariables(p: player):
 	# To account for database delays there is a locking system starting and ending in db.sk
 	if {playerSaveLock::%{_p}%} is true:
@@ -100,7 +105,6 @@ function deletePlayerVariables(p: player):
 	delete {streak::value::%{_P}%}
 	delete {enchantCostMultiplier::%{_p}%::*}
 	delete {secondLifeUsed::%{_p}%}
-	delete {spawnLocation::%{_p}%}
 	delete {playerDeleteLock::%{_p}%}
 
 

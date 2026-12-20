@@ -1,0 +1,3 @@
+on pre creature spawn of a slime or animal:
+	abort creature spawn
+	cancel event

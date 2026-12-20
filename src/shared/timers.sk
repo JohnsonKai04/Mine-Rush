@@ -1,0 +1,12 @@
+at 3:30am in real time:
+	broadcast "%{color::error}%Server restarting in 30 Minutes starting new games has been killswitched"
+	make console execute command "killswitch start"
+
+at 3:45am in real time:
+	broadcast "%{color::error}%Server restarting in 45 Minutes"
+
+at 3:55am in real time:
+	broadcast "%{color::error}%Server restarting in 5 Minutes"
+
+at 4:10am in real time:
+	make console execute command "killswitch start"
