@@ -31,6 +31,7 @@ function assignWorkers():
 	set {_wPerWorker} to round(({maxWorlds} - size of {worldArray::*}) / {maxWorldsPerGen})
 	loop {maxWorldsPerGen} times:
 		generateWorlds(loop-iteration, {_wPerWorker})
+		wait 5 second
 
 function generateWorlds(worker: integer, worlds: integer):
 	set {locks::%{_worker}%} to true
@@ -55,7 +56,6 @@ function generateWorlds(worker: integer, worlds: integer):
 		async load chunks within location(500, 0, 500, {_world}) and location(-500, 0, -500, {_world})
 		setGamerules({_world})
 		wait 1 second
-		unload world (namespaced key from "run_%{_ID}%:overworld")
 		if {_world} is set:
 			add {_ID} to {worldArray::*}
 
@@ -78,7 +78,7 @@ function retRunLoc(ID: integer) :: location:
 	return location(0,150,0, world("run_%{_ID}%_overworld"))
 
 function deleteRun(ID: integer):
-	wait 30 seconds
+	wait 15 seconds
 	unload world "run_%{_ID}%_overworld"
 	wait 1 tick
 	delete world file for world with key (namespaced key from "run_%{_ID}%:overworld")
