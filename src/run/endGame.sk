@@ -72,10 +72,6 @@ function endGame(p: player) :: boolean:
 	# Deletes all variable enchants/armor/ect
 	deletePlayerVariables({_p})
 
-	# Disables the depth meter of the player
-	if fastboard of {_p} is on:
-		toggle {_p}'s fastboard
-
 	# Sets the state of the player to be in the lobby
 	setState({_p}, 0)
 

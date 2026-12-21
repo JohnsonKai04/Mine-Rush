@@ -6,28 +6,10 @@
 
 on load:
 	set {-maxRuns} to 5 # Most players allowed in a run on one run server. Raise it if TPS stays high
-	# "open", "draining" or "generating". The world generation code should change this
+	# "open", "draining", "generating" or "restarting". The world generation code should change this
 	if {-serverStatus} is not set:
 		set {-serverStatus} to "open"
 	delete {-heartbeatError}
-
-
-# Players on this server that are currently in a run
-function activeRuns() :: number:
-	set {_count} to 0
-	loop all players:
-		if state(loop-player) is 1:
-			add 1 to {_count}
-	return {_count}
-
-
-# Generated worlds nobody has used yet
-function availableWorlds() :: number:
-	set {_count} to 0
-	loop {worldArray::*}:
-		if loop-value is true:
-			add 1 to {_count}
-	return {_count}
 
 
 # Only logs when the error changes.

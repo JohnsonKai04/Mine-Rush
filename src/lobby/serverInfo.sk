@@ -25,7 +25,7 @@ every 2 seconds:
 function runServers() :: texts:
 	return {-runServers::*}
 
-# "open", "draining", "generating" or "down" (no heartbeat for 15 seconds)
+# "open", "draining", "generating", "restarting" or "down" (no heartbeat for 15 seconds)
 function serverStatus(server: text) :: text:
 	return {-serverInfo::%{_server}%::status} ? "down"
 
@@ -58,7 +58,7 @@ function canJoinServer(server: text) :: boolean:
 		return false
 	if serverFreeSlots({_server}) is 0:
 		return false
-	if serverWorlds({_server}) is 0:
+	if serverWorlds({_server}) less than or equal to 1:
 		return false
 	if serverTps({_server}) is less than 19:
 		return false

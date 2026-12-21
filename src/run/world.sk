@@ -1,20 +1,85 @@
-command /tpworld [<integer>]:
-	permission: op
-	trigger:
-		loadRun(arg-1)
-		teleport player to location(0,100,0, world("run_%arg-1%_overworld"))
+on server start:
+	wait 2 seconds
+	loadAllWorlds()
 
+
+every 5 seconds:
+	if {-serverStatus} is "restarting":
+		stop
+	if {allowAutoWorldGen} is false:
+		stop
+	if {-serverStatus} is "generating":
+		if {locks::*} is set:
+			stop
+		setServerStatus("open")
+	if size of {worldArray::*} is less than or equal to ({maxWorlds} * 0.1):
+		setServerStatus("draining")
+	if {-serverStatus} is "draining":
+		if the number of all players is not 0:
+			stop
+		setServerStatus("generating")
+		assignWorkers()
+		
+			
+function loadAllWorlds():
+	loop {worldArray::*}:
+		load world (namespaced key from "run_%loop-value%:overworld")
+		setGamerules(world "run_%loop-value%_overworld")
+		wait 20 ticks
+
+function assignWorkers():
+	set {_wPerWorker} to round(({maxWorlds} - size of {worldArray::*}) / {maxWorldsPerGen})
+	loop {maxWorldsPerGen} times:
+		generateWorlds(loop-iteration, {_wPerWorker})
+
+function generateWorlds(worker: integer, worlds: integer):
+	set {locks::%{_worker}%} to true
+	send "[Status] Worker ID: %{_worker}% Has begun work on %{_worlds}% worlds. He is now locked." to console
+
+	loop {_worlds} times:
+		if {allowAutoWorldGen} is not true:
+			send "[Warning] Autogen is not true cancelling all world generations for lock %{_worker}%" to console
+			delete {locks::%{_worker}%}
+			exit
+
+		add 1 to {worldID}
+		set {_ID} to {worldID}
+
+		# Generates new world
+		set {_w} to a new world creator with key "run_%{_ID}%:overworld"
+		set environment of {_w} to overworld
+		load world from creator {_w}
+
+		set {_world} to world "run_%{_ID}%_overworld"
+
+		async load chunks within location(500, 0, 500, {_world}) and location(-500, 0, -500, {_world})
+		setGamerules({_world})
+		if {_world} is set:
+			add {_ID} to {worldArray::*}
+
+	send "[Status] Worker ID: %{_worker}% has finished working on %{_worlds}% worlds. He is now unlocked." to console
+	delete {locks::%{_worker}%}
+
+
+
+function retNextRunID() :: integer:
+	set {_ID} to the first element of {worldArray::*}
+	remove {_ID} from {worldArray::*}
+	return {_ID}
+
+function loadRun(ID: integer):
+	load world (namespaced key from "run_%{_ID}%:overworld")
+	#load world "run_%{_ID}%_overworld"
+	setGamerules(world "run_%{_ID}%_overworld")
 
 function retRunLoc(ID: integer) :: location:
 	return location(0,150,0, world("run_%{_ID}%_overworld"))
 
-function loadRun(ID: integer):
-	if {_ID} is -1:
-		load world "dev_overworld"
-		setGamerules(world "dev_overworld")
-	else:
-		load world "run_%{_ID}%_overworld"
-		setGamerules(world "run_%{_ID}%_overworld")
+function deleteRun(ID: integer):
+	wait 30 seconds
+	unload world "run_%{_ID}%_overworld"
+	wait 1 tick
+	delete world file for world with key (namespaced key from "run_%{_ID}%:overworld")
 
 function returnWorldID(p: player) :: integer:
 	set {_parts::*} to "%name of (world of {_p})%" split at "_"
@@ -40,39 +105,3 @@ function setGamerules(world: world):
 	set gamerule minecraft:show_advancement_messages of {_world} to false
 	set gamerule minecraft:spawn_wandering_traders of {_world} to false
 	set gamerule minecraft:command_blocks_work of {_world} to false
-
-
-command /updateworldarray [<integer>] [<integer>]:
-	permission: console
-	trigger:
-		set {worldArray::%arg-1%} to false
-
-
-function deleteRun(ID: integer):
-	if {keepRuns} is not true:
-		if {_ID} is not -1:
-			wait 30 seconds
-			unload world "run_%{_ID}%_overworld"
-			log("Unloaded run %{_ID}%")
-			wait 5 seconds
-			load yaml "flags/%{_ID}%.flag" as "flag"
-			unload yaml "flag"
-			log("Deleted run %{_ID}%")
-
-function retNextRunID() :: integer:
-	loop {worldArray::*}:
-		if loop-value is true:
-			return loop-index parsed as an integer
-
-
-function loadAllWorlds():
-	loop {worldArray::*}:
-		load world "run_%loop-index%_overworld"
-		setGamerules(world "run_%loop-index%_overworld")
-		set {worldArray::%loop-index%} to true
-		wait 20 ticks
-
-# Loads every generated run world once the server has finished starting.
-on skript start:
-	wait 30 seconds
-	loadAllWorlds()

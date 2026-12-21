@@ -80,32 +80,6 @@ every 25 minutes in world "world":
 				delete {tip}
 			send " " to loop-player
 
-
-every 2 minutes in world "world":
-	# If someone is in a run cancel preloading
-	loop {state::*}:
-		if loop-value is 1:
-			exit
-
-	if {preLoadWorlds} is false:
-		exit
-	
-	# Looks for unloaded worlds
-	loop {worldArray::*}:
-		if loop-value is false:
-			add 1 to {_count}
-
-	# If 10% of the total worlds are not loaded then load
-	if {_count} is greater than or equal to (size of {worldArray::*} * 0.1):
-		broadcast "Preloading in progress server will lag while this is happening"
-		loop {worldArray::*}:
-			if loop-value is false:
-				load world "run_%loop-index%_overworld"
-				wait 1 second
-				unload world "run_%loop-index%_overworld"
-				set {worldArray::%loop-index%} to true
-		broadcast "Preloading completed!"
-
 every 1 minute in world "world":
 	loop all players:
 		if state(loop-player) is 0:

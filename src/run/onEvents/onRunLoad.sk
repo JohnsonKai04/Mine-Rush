@@ -16,6 +16,11 @@ on load:
 	set {pointMultiplier} to 1.0 # the base multiplier 
 	set {spawningHeight} to 150 # the hight at which the player spawns once entering the game
 
+	set {maxWorldsPerGen} to 5
+	set {maxWorlds} to 10
+	delete {locks::*}
+	set {allowAutoWorldGen} to false
+
 
 	# Prices
 	# General

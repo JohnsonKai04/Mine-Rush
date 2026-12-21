@@ -9,21 +9,12 @@ function startRun(p: player):
 	if {_ID} is not set:
 		send "%{msg::error}% There are no generated worlds avalible to play on please notify NotAWatermelon as this is a bug" to {_p}
 		log("%{_p}% tried to start a run but there were no avalible worlds", "generic", 2)
-		setState({_p}, 0) # sends them back to the lobby
+		setState({_p}, 0)
 		stop
 	givePoints({_p}, 0)
-	delete {worldArray::%{_ID}%}
 
 
 	# Begins teleporting the player --------------------------------------------------------------------------------------
-	send title "<b><color:#00FF3B>Starting in 5...</color></b>" to {_p}
-	playDing({_p})
-	wait 1 second
-
-	send title "<b><color:#E7FF00>Starting in 4...</color></b>" to {_p}
-	playDing({_p})
-	wait 1 second
-
 	send title "<b><color:#FFC400>Starting in 3...</color></b>" to {_p}
 	apply potion effect of blindness to {_p} for 6 seconds:
 		hide particles

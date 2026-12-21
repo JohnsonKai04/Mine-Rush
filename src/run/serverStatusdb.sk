@@ -1,0 +1,51 @@
+# SQL helpers for this run server's own status in network_servers
+# {-serverStatus} always holds the current status: "open", "draining", "generating" or "restarting".
+# The lobby only sends players here while it is "open".
+
+# Changes this server's status and saves it right away instead of waiting for the next heartbeat.
+function setServerStatus(status: text):
+	if {_status} is "open", "draining", "generating" or "restarting":
+		set {-serverStatus} to {_status}
+		execute "UPDATE network_servers SET status = ? WHERE server_name = ?" in {-minerushDatabase} with arguments {_status}, and {-SERVERNAME}
+		if last sql error is set:
+			send "Saving server status failed: %last sql error%" to console
+	else:
+		log("setServerStatus got an unknown status: %{_status}%", "general", 2)
+
+
+# SQL helpers that change a server's numbers in network_servers right away.
+# Works from any server: addServerPlayers("run1", 1) adds a player, addServerPlayers("run1", -1) removes one.
+# Numbers never go below 0.
+# The server's own heartbeat overwrites these with the real numbers every 5 seconds.
+
+# Players connected to the server
+function addServerPlayers(server: text, amount: integer = 1):
+	execute "UPDATE network_servers SET players = GREATEST(CAST(players AS SIGNED) + ?, 0) WHERE server_name = ?" in {-minerushDatabase} with arguments {_amount}, and {_server}
+	if last sql error is set:
+		send "Changing the player count of %{_server}% failed: %last sql error%" to console
+
+# Players in a run
+function addServerRuns(server: text, amount: integer = 1):
+	execute "UPDATE network_servers SET active_runs = GREATEST(CAST(COALESCE(active_runs, 0) AS SIGNED) + ?, 0) WHERE server_name = ?" in {-minerushDatabase} with arguments {_amount}, and {_server}
+	if last sql error is set:
+		send "Changing the run count of %{_server}% failed: %last sql error%" to console
+
+# Unused worlds left
+function addServerWorlds(server: text, amount: integer = 1):
+	execute "UPDATE network_servers SET available_worlds = GREATEST(CAST(COALESCE(available_worlds, 0) AS SIGNED) + ?, 0) WHERE server_name = ?" in {-minerushDatabase} with arguments {_amount}, and {_server}
+	if last sql error is set:
+		send "Changing the world count of %{_server}% failed: %last sql error%" to console
+
+
+# Players on this server that are currently in a run
+function activeRuns() :: number:
+	set {_count} to 0
+	loop all players:
+		if state(loop-player) is 1:
+			add 1 to {_count}
+	return {_count}
+
+
+# Generated worlds nobody has used yet
+function availableWorlds() :: number:
+	return size of {worldArray::*}

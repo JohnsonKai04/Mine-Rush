@@ -48,4 +48,3 @@ function saveRunToDatabase(p: player):
 		send "Run upload for %{_playerName}% inserted no run" to console
 
 	delete {playerSaveLock::%{_p}%}
-	refreshTopPlayers()
