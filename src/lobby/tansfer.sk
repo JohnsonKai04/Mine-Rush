@@ -10,3 +10,6 @@ function bestServerID() :: text:
             set {_server} to loop-value
         return {_server}
 
+command /test:
+    trigger:
+        bestServerID()
