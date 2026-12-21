@@ -1,3 +1,4 @@
 on load:
+	delete {DropBlacklist::*}
 	add {customItem::menu::name} to {DropBlacklist::*}
 	add name of {customItem::boosterpack} to {DropBlacklist::*}

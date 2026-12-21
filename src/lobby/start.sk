@@ -27,6 +27,7 @@ command /start:
 			stop
 
 		set {_server} to bestServerID()
+		markSent(player, {_server})
 		if {_server} is not set:
 			send "%{color::error}%Error there are no avalible worlds please wait a bit (Theoretically you shouldnt see this message if you do something is wrong...)" to player
 			delete {startCooldown::%player%}
@@ -35,12 +36,12 @@ command /start:
 
 		# All checks pass let player enter
 
-		send title "<b><color:#00FF3B>Starting in 5...</color></b>" to {_p}
-		playDing({_p})
+		send title "<b><color:#00FF3B>Starting in 5...</color></b>" to player
+		playDing(player)
 		wait 1 second
 
-		send title "<b><color:#E7FF00>Starting in 4...</color></b>" to {_p}
-		playDing({_p})
+		send title "<b><color:#E7FF00>Starting in 4...</color></b>" to player
+		playDing(player)
 		wait 1 second
 		connect player to server {_server}
 		# Rest of code is in run/startRun.sk

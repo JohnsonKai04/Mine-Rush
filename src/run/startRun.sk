@@ -1,9 +1,17 @@
 on join:
 	wait 1 tick
+	apply potion effect of blindness to {_p} for 6 seconds:
+		hide particles
+		hide icon
 	startRun(player)
+	wait 0.5 seconds
+	loadSettingData(player)
+	loadBoosterData(player)
 
 # Starts a run for a player who just joined this run server (called from onRunJoin.sk).
 function startRun(p: player):
+	wait 0.5 seconds
+	setState({_p}, 1)
 	# Sets the world and the ID --------------------------------------------------------------------------------------
 	set {_ID} to retNextRunID()
 	if {_ID} is not set:
@@ -16,9 +24,6 @@ function startRun(p: player):
 
 	# Begins teleporting the player --------------------------------------------------------------------------------------
 	send title "<b><color:#FFC400>Starting in 3...</color></b>" to {_p}
-	apply potion effect of blindness to {_p} for 6 seconds:
-		hide particles
-		hide icon
 	playDing({_p})
 	wait 1 second
 
@@ -40,9 +45,6 @@ function startRun(p: player):
 	apply potion effect of slow falling to {_p} for 90 seconds:
 		hide particles
 		hide icon
-
-	# All checks have passed and the player is considered in game
-	setState({_p}, 1)
 
 	# Teleports player to world --------------------------------------------------------------------------------------
 	loadRun({_ID})

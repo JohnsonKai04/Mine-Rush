@@ -30,8 +30,11 @@ every 5 seconds:
 	if {-SERVERNAME} is "lobby":
 		execute "INSERT INTO network_servers (server_name, role, players, queue_size, tps, last_heartbeat) VALUES (?, 'lobby', ?, 0, ?, NOW()) ON DUPLICATE KEY UPDATE role = VALUES(role), players = VALUES(players), queue_size = VALUES(queue_size), tps = VALUES(tps), last_heartbeat = VALUES(last_heartbeat)" in {-minerushDatabase} with arguments {-SERVERNAME}, and {_players}, and {_tps}
 	else:
-		set {_runs} to activeRuns()
-		set {_worlds} to availableWorlds()
+		set {_runs} to 0
+		loop all players:
+			if state(loop-player) is 1:
+				add 1 to {_runs}
+		set {_worlds} to size of {worldArray::*}
 		execute "INSERT INTO network_servers (server_name, role, status, players, active_runs, max_runs, available_worlds, max_worlds, tps, last_heartbeat) VALUES (?, 'run', ?, ?, ?, ?, ?, ?, ?, NOW()) ON DUPLICATE KEY UPDATE role = VALUES(role), status = VALUES(status), players = VALUES(players), active_runs = VALUES(active_runs), max_runs = VALUES(max_runs), available_worlds = VALUES(available_worlds), max_worlds = VALUES(max_worlds), tps = VALUES(tps), last_heartbeat = VALUES(last_heartbeat)" in {-minerushDatabase} with arguments {-SERVERNAME}, and {-serverStatus}, and {_players}, and {_runs}, and {-maxRuns}, and {_worlds}, and {maxWorlds}, and {_tps}
 
 	if last sql error is set:
@@ -52,8 +55,11 @@ every 1 minute:
 	if {-SERVERNAME} is "lobby":
 		execute "INSERT INTO network_server_history (server_name, recorded_at, players, tps) VALUES (?, NOW(), ?, ?)" in {-minerushDatabase} with arguments {-SERVERNAME}, and {_players}, and {_tps}
 	else:
-		set {_runs} to activeRuns()
-		set {_worlds} to availableWorlds()
+		set {_runs} to 0
+		loop all players:
+			if state(loop-player) is 1:
+				add 1 to {_runs}
+		set {_worlds} to size of {worldArray::*}
 		execute "INSERT INTO network_server_history (server_name, recorded_at, players, active_runs, available_worlds, tps) VALUES (?, NOW(), ?, ?, ?, ?)" in {-minerushDatabase} with arguments {-SERVERNAME}, and {_players}, and {_runs}, and {_worlds}, and {_tps}
 
 	if last sql error is set:

@@ -6,6 +6,7 @@ function enterLobby(p: player):
 	teleport {_p} to {lobbySpawnLoc}
 	giveMenuItem({_p})
 	setSpawnTab({_p})
+	wait 0.5 seconds
 	loop {boosterpacks::%{_p}%} times:
 		give {_p} {customItem::boosterpack}
 

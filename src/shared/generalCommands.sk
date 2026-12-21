@@ -117,6 +117,7 @@ command /tpsmonitor:
 
 
 command /spec [<player>]:
+	permission: op
 	cooldown: 15 seconds
 	cooldown message: %{color::error}%Please wait %remaining time% before spectating another player.
 	cooldown storage: {spectateCooldown::%player%}

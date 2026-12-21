@@ -269,10 +269,6 @@ on load:
 	loop {card::*}:
 		add 1 to {totalCards}
 
-	# Prices (used by shop.sk)
-	delete {blockValue::*}
-	delete {cost::*}
-
 
 	set {_waited} to 0
 	while {-minerushDatabase} is not set:

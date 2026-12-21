@@ -1,3 +1,0 @@
-on join:
-	loadSettingData(player)
-	loadBoosterData(player)

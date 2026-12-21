@@ -5,6 +5,8 @@ on first join:
 
 on join:
 	wait 1 tick
+	loadSettingData(player)
+	loadBoosterData(player)
 	if {killSwitch::join} is true:
 		if player does not have permission "mineRush.admin":
 			kick the player due to "Server is currently under maintenance please try again later :3"

@@ -80,10 +80,5 @@ every 25 minutes in world "world":
 				delete {tip}
 			send " " to loop-player
 
-every 1 minute in world "world":
-	loop all players:
-		if state(loop-player) is 0:
-			feed loop-player
-
 on server ping:
 	set the motd to "<b><gradient:#FF4B4B:#FF8B2D:#FFD031:#DCFF39:#6DFF45:#3BFFC7:#58D0FF:#5489FF>Minerush [26.1.2] ┊┊</gradient></b> <gradient:#00FFCC:#26FFB2:#4DFF99:#73FF80:#99FF66:#BFFF4D><b>🥇 </b>%{topPlayer::1}%: 💎%formatNumber({topPoints::1})%</gradient>          <color:#FF4B4B>🌟  <color:#6DFF45>⛏  <color:#58D0FF>🌟   <gradient:#FF4B4B:#FF8B2D:#FFD031:#DCFF39:#6DFF45:#3BFFC7:#58D0FF:#5489FF><b><u>Stats.notamelon.com</u></b></gradient>   <color:#FF4B4B>🌟  <color:#6DFF45>⛏  <color:#58D0FF>🌟"

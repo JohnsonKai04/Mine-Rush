@@ -1,0 +1,4 @@
+every 1 minute in world "world":
+	loop all players:
+		if state(loop-player) is 0:
+			feed loop-player

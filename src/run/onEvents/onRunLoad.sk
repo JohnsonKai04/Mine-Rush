@@ -1,4 +1,6 @@
 on load:
+	if {allowAutoWorldGen} is not set:
+		set {allowAutoWorldGen} to false
 	# Drop blacklist
 	set {DropBlacklist::*} to {pickaxe::tier::stone}
 	add {pickaxe::tier::iron} to {DropBlacklist::*}
@@ -19,8 +21,8 @@ on load:
 	set {maxWorldsPerGen} to 5
 	set {maxWorlds} to 10
 	delete {locks::*}
-	set {allowAutoWorldGen} to false
-
+	delete {blockValue::*}
+	delete {cost::*}
 
 	# Prices
 	# General

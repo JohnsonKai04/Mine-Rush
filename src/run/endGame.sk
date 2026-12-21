@@ -102,6 +102,7 @@ function deletePlayerVariables(p: player):
 	delete {enchantCostMultiplier::%{_p}%::*}
 	delete {secondLifeUsed::%{_p}%}
 	delete {playerDeleteLock::%{_p}%}
+	delete {keepDead::%{_p}%}
 
 
 function endMsg(p: player):

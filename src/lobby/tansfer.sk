@@ -2,10 +2,17 @@
 function bestServerID() :: text:
     set {_lowest} to 5000
     loop runServers():
-        if serverStatus(loop-value) is not "open":
+        # Checks to see if server is avalible
+        if serverStatus({_server}) is not "open":
             continue
+        if serverFreeSlots({_server}) is 0:
+            continue
+        if serverWorlds({_server}) is less than or equal to 1:
+            continue
+        if serverTps({_server}) is less than 19:
+            continue
+
         set {_current} to serverRuns(loop-value)
-        send "%{_current}% vs %{_lowest}%" to console
         if {_current} is less than {_lowest}:
             set {_lowest} to {_current}
             set {_server} to loop-value

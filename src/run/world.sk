@@ -54,6 +54,8 @@ function generateWorlds(worker: integer, worlds: integer):
 
 		async load chunks within location(500, 0, 500, {_world}) and location(-500, 0, -500, {_world})
 		setGamerules({_world})
+		wait 1 second
+		unload world (namespaced key from "run_%{_ID}%:overworld")
 		if {_world} is set:
 			add {_ID} to {worldArray::*}
 

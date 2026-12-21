@@ -52,19 +52,6 @@ function serverWorlds(server: text) :: number:
 function serverTps(server: text) :: number:
 	return {-serverInfo::%{_server}%::tps} ? 0
 
-# True if a player can be sent there right now
-function canJoinServer(server: text) :: boolean:
-	if serverStatus({_server}) is not "open":
-		return false
-	if serverFreeSlots({_server}) is 0:
-		return false
-	if serverWorlds({_server}) less than or equal to 1:
-		return false
-	if serverTps({_server}) is less than 19:
-		return false
-	return true
-
-
 # Call this right before sending a player. Without it, players who /start at the same moment
 # all see the same free slot, because the numbers in the database are a few seconds old.
 function markSent(p: player, server: text):
