@@ -1,0 +1,12 @@
+# Transfers the player to the best possible server
+function bestServerID() :: text:
+    loop runServers():
+        if serverWorlds(loop-value) is less than or equal to round(0.10 * {maxWorlds}):
+            continue
+        set {_lowest} to 5000
+        set {_current} to serverRuns(loop-value)
+        if {_current} is less than {_lowest}:
+            set {_lowest} to {_current}
+            set {_server} to loop-value
+        return {_server}
+
