@@ -5,27 +5,32 @@ on server start:
 
 every 5 seconds:
 	if {-serverStatus} is "restarting":
-		stop
+		setServerStatus("open")
 	if {allowAutoWorldGen} is false:
 		stop
 	if {-serverStatus} is "generating":
 		if {locks::*} is set:
 			stop
-		setServerStatus("open")
+		setServerStatus("restarting")
+		send "All workers have finished working restarting the server to clean up memory" to console
+		restart the server
 	if size of {worldArray::*} is less than or equal to ({maxWorlds} * 0.1):
+		setServerStatus("draining")
+	if {fillRequest} is true:
+		delete {fillRequest}
 		setServerStatus("draining")
 	if {-serverStatus} is "draining":
 		if the number of all players is not 0:
 			stop
 		setServerStatus("generating")
 		assignWorkers()
-		
-			
+
 function loadAllWorlds():
 	loop {worldArray::*}:
 		load world (namespaced key from "run_%loop-value%:overworld")
 		setGamerules(world "run_%loop-value%_overworld")
 		wait 20 ticks
+	send "All worlds have been loaded" to console
 
 function assignWorkers():
 	set {_wPerWorker} to round(({maxWorlds} - size of {worldArray::*}) / {maxWorldsPerGen})
@@ -107,3 +112,8 @@ function setGamerules(world: world):
 	set gamerule minecraft:show_advancement_messages of {_world} to false
 	set gamerule minecraft:spawn_wandering_traders of {_world} to false
 	set gamerule minecraft:command_blocks_work of {_world} to false
+
+command /refillServer:
+	permission: op
+	trigger:
+		set {fillRequest} to true
