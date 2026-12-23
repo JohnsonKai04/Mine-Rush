@@ -1,0 +1,98 @@
+function giveMenuItem(p: player):
+	set slot 4 of {_p} to nether star named {customItem::menu::name} with lore {customItem::menu::lore}
+
+# Puts the player at lobby spawn with their menu item, tab stats and booster packs.
+function enterLobby(p: player):
+	teleport {_p} to {lobbySpawnLoc}
+	giveMenuItem({_p})
+	setSpawnTab({_p})
+	wait 0.5 seconds
+	loop {boosterpacks::%{_p}%} times:
+		give {_p} {customItem::boosterpack}
+
+command /menu:
+	trigger:
+		open chest inventory with 3 rows named "%{color::inventoryName}%Main Menu" to player
+		set {_inv} to player's current inventory
+		set slot 0 of {_inv} to book named "<!i><color:yellow><b>Tutorial" with lore returnTutorialMsg(true)
+		set slot 4 of {_inv} to skull of player named "<!i><color:yellow><b>Stats" with lore "%{color::desc}%Click here to view your stats on the website!" and "%{color::subdesc}%/stats"
+		set slot 11 of {_inv} to map named "<!i>%{color::menu}%<b>Leaderboard" with lore "%{color::desc}%Sends a link to the leaderboard", and "%{color::subdesc}%/leaderboard"
+		set slot 12 of {_inv} to command block named "<!i>%{color::menu}%<b>Settings" with lore "%{color::desc}%Opens the settings menu", and "%{color::subdesc}%/settings"
+		set slot 13 of {_inv} to emerald named "<!i>%{color::menu}%<b>Start Run" with lore "%{color::desc}%Start a new run", and "%{color::subdesc}%/start"
+		set slot 14 of {_inv} to enchanted book named "<!i>%{color::menu}%<b>Enchants" with lore "%{color::desc}%View all custom enchants", and "%{color::subdesc}%/enchants"
+		set slot 15 of {_inv} to flower banner pattern named "<!i>%{color::menu}%<b>Booster Cards" with lore "%{color::desc}%View all booster cards", and "%{color::subdesc}%/booster"
+
+command /setspawn:
+	permission: mineRush.admin
+	trigger:
+		set {lobbySpawnLoc} to location of player
+
+command /addbuild [<text>]:
+	permission: op
+	trigger:
+		if {buildList::*} contains arg-1:
+			send "%arg-1% is already added" to player
+		else:
+			add arg-1 to {buildList::*}
+			send "%arg-1% has been added to the list" to player
+
+command /removebuild [<player>]:
+	permission: op
+	trigger:
+		if {buildList::*} does not contain arg-1:
+			send "%arg-1% is not in the list" to player
+		else:
+			remove arg-1 from {buildList::*}
+			send "%arg-1% has been removed from the list" to player
+
+command /build:
+	aliases: /exit
+	trigger:
+		if player has permission "op":
+			if {buildList::*} does not contain the name of player:
+				set {_name} to name of player
+				add {_name} to {buildList::*}
+		if {buildList::*} contains name of player:
+			if state(player) is 4:
+				setState(player, 0)
+				send "%{color::points}%Thank you %player% for your help!!!" to player
+			else:	
+				setState(player, 4)
+			exit
+		else if player has permission "op":
+			exit
+		send "%{color::error}%Incorrect mode or not on list" to player
+		playErrorSound(player)
+
+command /spawn:
+	permission: op
+	trigger:
+		teleport player to {lobbySpawnLoc}
+
+
+function openEnchantsMenu(p: player):
+	open chest inventory with 3 rows named "%{color::inventoryName}%Custom Enchantments" to {_p}
+	set {_inv} to {_p}'s current inventory
+	set slot 10 of {_inv} to enchanted book named "<b>%{streak::name}%" with lore "%{color::desc}%lvl <b>1-1", and "%{color::desc}%After mining an ore, begin to build a point multiplier dependent of", and "%{color::desc}%the amount of ore mined within the last 10 seconds with a maximum multiplier of +25%%."
+	set slot 11 of {_inv} to enchanted book named "<b>%{veinMiner::name}%" with lore "%{color::desc}%lvl <b>1-1", and "%{color::desc}%After mining an ore, any ore of the same type will also be mined."
+	set slot 12 of {_inv} to enchanted book named "<b>%{oreDuplicate::name}%" with lore "%{color::desc}%lvl <b>1-5", and "%{color::desc}%After mining an ore, have a chance of <b>0.5%%/0.75%%/1.0%%/1.25%%/1.5%%", and "%{color::desc}%for the ore respawn."
+	set slot 13 of {_inv} to enchanted book named "<b>%{luckyMiner::name}%" with lore "%{color::desc}%lvl <b>1-5", and "%{color::desc}%After mining an ore, have a chance of <b>0.5%%/1.0%%/2.0%%/4.0%%/5.0%%", and "%{color::desc}%to recieve a higher value ore."
+	set slot 14 of {_inv} to enchanted book named "<b>%{LootBoxCollector::name}%" with lore "%{color::desc}%lvl <b>1-5", and "%{color::desc}%After mining an ore, have a chance of <b>0.5%%/0.75%%/1.0%%/1.25%%/1.5%%", and "%{color::desc}%to recieve a random lootbox."
+	set slot 15 of {_inv} to enchanted book named "<b>%{hungryMiner::name}%" with lore "%{color::desc}%lvl <b>1-1", and "%{color::desc}%After mining an ore, have a chance of <b>1%%</b> to recieve 1 hunger point."
+	set slot 16 of {_inv} to enchanted book named "<b>%{fireball::name}%" with lore "%{color::desc}%lvl <b>1-3", and "%{color::desc}%When sneaking, press right click to fire a fireball of power <b>2/4/6", and "%{color::desc}%that mine's all ores within the explosion."
+
+command /enchants:
+	trigger:
+		openEnchantsMenu(player)
+
+
+function setSpawnTab(p: player):
+	execute "SELECT COALESCE(SUM(r.extracted = 0), 0) AS deaths, COALESCE(SUM(r.points + IF(r.extracted, 0, r.pointsspent)), 0) AS earned FROM players p LEFT JOIN runs r ON r.player_id = p.player_id WHERE p.uuid = ?" in {-minerushDatabase} with arguments "%{_p}'s uuid%" and store the result in {_stats::*}
+	set {_deaths} to {_stats::deaths::1} ? 0
+	set {_earned} to {_stats::earned::1} ? 0
+	set {_p}'s tab list name to "%{_p}'s name% %{color::death}%☠ %{_deaths}% %{color::points} ? 0%$%shortNum({_earned})%"
+
+command /setspawntab:
+	permission: op
+	trigger:
+		setSpawnTab(player)

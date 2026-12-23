@@ -1,0 +1,10 @@
+# A player leaving a run server mid-run: save the run, free the world, reset the player.
+on disconnect:
+	if state(player) is 1:
+		saveRunToDatabase(player)
+		deletePlayerVariables(player)
+		deleteRun(returnWorldID(player))
+		delete {state::%player%}
+		resetAttributes(player)
+		delete player's active potion effects
+		clear player's inventory

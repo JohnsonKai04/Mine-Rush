@@ -1,0 +1,53 @@
+command /start:
+	aliases: /startgame, /st, /begin, /startrun
+	cooldown: 16 minutes
+	cooldown storage: {startCooldown::%player%}
+	cooldown message: %{color::error}% You recently started up a game please wait %remaining time% to begin another run.
+	cooldown bypass: mineRush.admin
+	trigger:
+		# Validation checks --------------------------------------------------------------------------------------
+		if {killSwitch::start} is true:
+			killSwitchMsg(player)
+			log("%player% tried to start a run but starting a run is kill switched", "generic", 1)
+			delete {startCooldown::%player%}
+			stop
+		
+		# If player is ingame
+		if state(player) is 1:
+			send "%{color::error}%Game already started use /stopGame" to player
+			playErrorSound(player)
+			delete {startCooldown::%player%}
+			stop
+
+		# If previous run data is still being saved
+		if {playerDeleteLock::%player%} is true:
+			delete {startCooldown::%player%}
+			send "%{color::error}%Your previous game data is still being saved please wait a few seconds to start a new run." to player
+			playErrorSound(player)
+			stop
+
+		set {_server} to bestServerID()
+		markSent(player, {_server})
+		if {_server} is not set:
+			send "%{color::error}%Error there are no avalible worlds please wait a bit (Theoretically you shouldnt see this message if you do something is wrong...)" to player
+			delete {startCooldown::%player%}
+			stop
+
+
+		# All checks pass let player enter
+
+		send title "<b><color:#00FF3B>Starting in 5...</color></b>" to player
+		playDing(player)
+		wait 1 second
+
+		send title "<b><color:#E7FF00>Starting in 4...</color></b>" to player
+		playDing(player)
+		wait 1 second
+		connect player to server {_server}
+		# Rest of code is in run/startRun.sk
+
+
+command /clearcooldown [<player>]:
+	permission: op
+	trigger:
+		delete {startCooldown::%arg-1%}

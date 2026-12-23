@@ -1,0 +1,19 @@
+# Transfers the player to the best possible server
+function bestServerID() :: text:
+    set {_lowest} to 5000
+    loop runServers():
+        # Checks to see if server is avalible
+        if serverStatus(loop-value) is not "open":
+            continue
+        if serverFreeSlots(loop-value) is 0:
+            continue
+        if serverWorlds(loop-value) is less than or equal to 1:
+            continue
+        if serverTps(loop-value) is less than 19:
+            continue
+
+        set {_current} to serverRuns(loop-value)
+        if {_current} is less than {_lowest}:
+            set {_lowest} to {_current}
+            set {_server} to loop-value
+    return {_server}

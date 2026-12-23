@@ -1,0 +1,281 @@
+# Sets price of given item
+function setPrice(item: text, price: number):
+	set {cost::%{_item}%} to {_price}
+
+# Sets point value to given block
+function setPoints(block: text, points: number):
+	set {blockValue::%{_block}%} to {_points}
+
+on load:
+	set {-minerushDatabase} to the database "mysql://%{-DATABASEIP}%/minerush_stats?user=minerush_app&password=%{-DATABASEPASSWORD}%&useSSL=false&allowPublicKeyRetrieval=true"
+	set {runVersion} to 1.0
+	# Tutorial message:
+	set {tutorialMsg} to formatted "|Begin a run by using the menu item|Once a run has started mine ores to gain points|Use points in the shop to assist your run|Every %{defaultSpeed}% minutes the difficulty will increase making the run harder|You'll find larger ore veins but more difficult enemies the deeper you go|Reach the extract point to get back all the points you've spent|Try to be #1 on the leaderboard|Good Luck"
+	# Color codes will only be stored in variables to make editing easier. After beta this can be removed to conserve memory if needed
+	
+	delete {color::*}
+	set {color::desc} to "<!i><color:#5FE2C5>"
+	set {color::error} to "<gradient:#F10C31:#8F1D26>"
+	set {color::points} to "<color:#00FF3B>"
+	set {color::leaderboardTitle} to "<!i><b><gradient:#CC813E:#BF344F>"
+	set {color::menu} to "<!i><yellow>"
+	set {color::tutorial} to "<b><gradient:#22FF00:#82F331>"
+	set {color::leaderboard} to "<!i><b><gradient:#5AF352:#ABE504>"
+	set {color::death} to "<color:#D44040>"
+	set {color::subdesc} to "<color:#63B7A4>"
+	set {color::inventoryName} to "<aqua><b>"
+	set {color::item} to "<b><color:#4ED95D>"
+	set {color::cardName} to "<b><color:#F10CCF>"
+	set {color::cardLore} to "<gradient:#750CF1:#A703B0>"
+	set {color::boosterpack} to "<!i><b><gradient:#F623E8:#AF43FD:#486AFA>"
+	# set {color::queue} to "<gradient:#F48154:#B65C54>"
+
+	delete {msg::*}
+	set {msg::error} to "<color:red>[Error] "
+	set {msg::warning} to "<color:gold>[Warning]</color> "
+	set {msg::info} to "<color:green>[Info]</color> "
+
+	# Death splash screen
+	delete {deathTitle::*}
+	set {deathTitle::1} to "[RIP]"
+	set {deathTitle::2} to "[DEAD]"
+	set {deathTitle::3} to "[DEAD] lol"
+	set {deathTitle::4} to "WASTED"
+	set {deathTitle::5} to "YOU DIED"
+	set {deathTitle::6} to "GAME OVER"
+	set {deathTitle::7} to "<Insert Death Screen>"
+	set {deathTitle::8} to "Play Again?"
+	set {deathTitle::9} to "☠ ☠ ☠"
+	set {deathTitle::10} to "AAAAAAAAA"
+	set {deathTitle::11} to "☹ ☹ ☹"
+	set {deathTitle::12} to "Already? Just quit ☺"
+	set {deathTitle::13} to "L"
+	set {deathTitle::14} to "You Lost The Game ☺"
+	set {deathTitle::15} to "youtube.com/watch?v=dQw4w9WgXcQ"
+	set {deathTitle::16} to "meow meow?"
+
+	# Death Msg's
+	# [player] - the player who Died
+	# [killer] - the entity that killed the player
+	# [points] - amount of points the player has
+	delete {deathMsg::*}
+	set {deathMsg::1} to "[player] Should play roblox instead"
+	set {deathMsg::2} to "[player] Died from the grind"
+	set {deathMsg::3} to "[player] Got a job"
+	set {deathMsg::4} to "[player] Exploded with [points] points"
+	set {deathMsg::5} to "[points] fell out of [player]'s pockets"
+	set {deathMsg::6} to "[player] was slain by evil pibble"
+	set {deathMsg::7} to "[killer] stole [points] from [player]"
+	set {deathMsg::8} to "[player] was slain by a tropical fish"
+	set {deathMsg::9} to "[player] was slain by a villager"
+	set {deathMsg::10} to "[player] passed out while trying to mine %a random element out of {ores::*}%"
+	set {deathMsg::11} to "[player] died from falling on [ranItem]"
+
+	delete {ores::*}
+	add "coal ore" to {ores::*}
+	add "deepslate coal ore" to {ores::*}
+	add "copper ore" to {ores::*}
+	add "deepslate copper ore" to {ores::*}
+	add "iron ore" to {ores::*}
+	add "deepslate iron ore" to {ores::*}
+	add "gold ore" to {ores::*}
+	add "deepslate gold ore" to {ores::*}
+	add "redstone ore" to {ores::*}
+	add "deepslate redstone ore" to {ores::*}
+	add "lapis ore" to {ores::*}
+	add "deepslate lapis ore" to {ores::*}
+	add "diamond ore" to {ores::*}
+	add "deepslate diamond ore" to {ores::*}
+	add "emerald ore" to {ores::*}
+	add "deepslate emerald ore" to {ores::*}
+	add "ancient debris" to {ores::*}
+
+	# Pickaxe Names
+	set {pickaxe::tier::stone} to "<!i><color:#00E0FF><b>Stone Pickaxe</b></color>"
+	set {pickaxe::tier::iron} to "<!i><color:#00E0FF><b>Iron Pickaxe</b></color>"
+	set {pickaxe::tier::diamond} to "<!i><color:#00E0FF><b>Diamond Pickaxe</b></color>"
+	set {pickaxe::tier::netherite} to "<!i><color:#00E0FF><b>Netherite Pickaxe</b></color>"
+
+	# Sword Names
+	set {sword::tier::stone} to "<!i><color:#00E0FF><b>Stone Sword</b></color>"
+	set {sword::tier::iron} to "<!i><color:#00E0FF><b>Iron Sword</b></color>"
+	set {sword::tier::diamond} to "<!i><color:#00E0FF><b>Diamond Sword</b></color>"
+	set {sword::tier::netherite} to "<!i><color:#00E0FF><b>Netherite Sword</b></color>"
+
+	set {customItem::ghead::Name} to "<!i><b><gradient:#FFF800:#2DFF00:#FFF800>Golden Head</gradient></b>"
+	set {customItem::ghead::Lore} to "<!i>%{color::desc}%Right Click to Gain Health, Speed, Resistance</gradient>"
+	set {customItem::grappling hook::Name} to "<!i><b><gradient:#EC9900:#984105>Grappling Hook</gradient></b>"
+	set {customItem::grappling hook::Lore} to "<!i>%{color::desc}%Right Click to Use!"
+	set {customItem::ExtractionCompass::Name} to "<!i><b><gradient:#00E0FF:#2145A8>Extraction Compass</gradient></b>"
+	set {customItem::ExtractionCompass::Lore} to "%{color::desc}%Follow the compass to the extraction point!"
+	set {customItem::shop::name} to "<!i><b><gradient:#6176BB:#83D4FF>Shop Menu</gradient></b>"
+	set {customItem::menu::name} to "<!i><b><gradient:#6176BB:#83D4FF>Menu</gradient></b>"
+	set {customItem::menu::lore} to "<!i>%{color::desc}%Right click to open the main menu"
+	set {customItem::wolf::lore} to "<!i>%{color::desc}%Right click to spawn a tamed wolf"
+	set {customItem::wolf::name} to "<!i><b><color:#DBCDF0>Wolf's Bone</color></b>"
+	set {customItem::boosterpack} to a book named "%{color::boosterpack}%Booster Pack" with lore "%{color::desc}%Right click to open this Booster Pack!"
+	set {customItem::boosterpack} to applyTexture({customItem::boosterpack}, "booster_pack")
+	enchant {customItem::boosterpack} with infinity
+	set item flags of {customItem::boosterpack} to hide enchants
+
+	set {customItem::extractor} to a iron nugget named "<!i><b><gradient:#46F447:#69EF05>Extractor</gradient></b>" with lore "%{color::desc}%Right Click to Teleport to The Surface!"
+	#set {customItem::extractor} to applyTexture({customItem::extractor}, "extractor_item")
+	set {customItem::driller} to a iron nugget named "<!i><b><gradient:#46F447:#69EF05>Driller" with lore "%{color::desc}%Right Click to drill down to y-level -50!"
+	#set {customItem::driller} to applyTexture({customItem::driller}, "driller_item")
+
+	# Drop blacklist
+
+	# General
+	set {defaultSpeed} to 8 # This is the amount in minutes each difficulty takes
+	set {goldenSkullPlayerName} to "babyhunter512"
+	set {tipPrefix} to "<gradient:#3ECC8D:#34BF4E><b>[Tips] </b>"
+
+
+	# Enchants
+	set {veinMiner::chance::1} to 100%
+	set {veinMiner::name} to formatted "<!i><gradient:#54DAF4:#545EB6>Vein Miner"
+	
+	set {streak::chance::1} to 100%
+	set {streak::min} to 0.02
+	set {streak::max} to 0.25
+	set {streak::name} to formatted "<!i><gradient:#303F88:#E03BE0>Streak"
+	
+	set {oreDuplicate::chance::1} to 0.5%
+	set {oreDuplicate::chance::2} to 0.75%
+	set {oreDuplicate::chance::3} to 1.0%
+	set {oreDuplicate::chance::4} to 1.25%
+	set {oreDuplicate::chance::5} to 1.5%
+	set {oreDuplicate::name} to formatted "<!i><gradient:#24EE32:#E5E712>Ore Duplicate"
+
+	set {luckyMiner::chance::1} to 0.5%
+	set {luckyMiner::chance::2} to 1.0%
+	set {luckyMiner::chance::3} to 2.0%
+	set {luckyMiner::chance::4} to 4.0%
+	set {luckyMiner::chance::5} to 5.0%
+	set {luckyMiner::name} to formatted "<!i><gradient:#48E289:#038419>Lucky Miner"
+
+	set {LootBoxCollector::chance::1} to 0.5%
+	set {LootBoxCollector::chance::2} to 0.75%
+	set {LootBoxCollector::chance::3} to 1.0%
+	set {LootBoxCollector::chance::4} to 1.25%
+	set {LootBoxCollector::chance::5} to 1.5%
+	set {LootBoxCollector::name} to formatted "<!i><gradient:#DDA840:#705D09>Loot Box Collector"
+
+	set {lootBox::item::lore} to "<!i><gradient:#750CF1:#A703B0>Place to Open!</gradient>"
+	set {lootBox::item::common} to a chest named "<!i><gradient:#2F8333:#36F401>Common Box</gradient>" with lore {lootBox::item::lore}
+	set {lootBox::chance::common} to 50
+	set {lootBox::item::rare} to a chest named "<!i><gradient:#0F158E:#4CCCD1>Rare Box</gradient>" with lore {lootBox::item::lore}
+	set {lootBox::chance::rare} to 35
+	set {lootBox::item::legendary} to a chest named "<!i><gradient:#FA0AEA:#E71829>Legendary Box</gradient>" with lore {lootBox::item::lore}
+
+	set {lootBox::min::common} to 50
+	set {lootBox::min::rare} to 750
+	set {lootBox::min::legendary} to 2000
+
+	set {lootBox::max::common} to 750
+	set {lootBox::max::rare} to 2000
+	set {lootBox::max::legendary} to 5000
+
+	set {hungryMiner::hungerPoints} to 1
+	set {hungryMiner::chance::1} to 1%
+	set {hungryMiner::name} to formatted "<!i><gradient:#E65140:#07E04B>Hungry Miner"
+
+	set {fireball::size::1} to 2
+	set {fireball::size::2} to 4
+	set {fireball::size::3} to 6
+	set {fireball::chance::1} to 100%
+	set {fireball::chance::2} to 100%
+	set {fireball::chance::3} to 100%
+	set {fireball::name} to "<!i><gradient:#F2FF12:#FF1B00>Fireball"
+
+
+	# Booster Cards
+
+	set {cardTutorial} to a book named "%{color::menu}%What Are Booster Cards?" with lore "%{color::desc}%After extracting you will be prompted to select 1 of 3 Booster Cards" and "%{color::desc}%You can find all of your unlocked cards within this menu" and "%{color::desc}%Only one booster card can be used at a time"
+
+	delete {card::*}
+	set {card::1} to a book named "Blood Lust"
+	set {card::2} to a book named "Second Life"
+	set {card::3} to a book named "Extraction expert"
+	set {card::4} to a book named "Head Master"
+	set {card::5} to a book named "Cardio"
+	set {card::6} to a book named "Health Boost"
+	set {card::7} to a book named "Big Step"
+	set {card::8} to a book named "Goblin Mode"
+	set {card::9} to a book named "Long Arms"
+	set {card::10} to a book named "Strong Arms"
+	set {card::11} to a book named "Soft Landing"
+	loop {card::*}:
+		set {card::%loop-index%} to applyTexture({card::%loop-index%}, name of {card::%loop-index%})
+
+
+	delete {cardMaxLevel::*}
+
+	set {cardMaxLevel::1} to 3
+
+	set {cardMaxLevel::2} to 1
+
+	set {cardMaxLevel::3} to 1
+
+	set {cardMaxLevel::4} to 3
+
+	set {cardMaxLevel::5} to 4
+
+	set {cardMaxLevel::6} to 5
+
+	set {cardMaxLevel::7} to 1
+
+	set {cardMaxLevel::8} to 1
+
+	set {cardMaxLevel::9} to 3
+
+	set {cardMaxLevel::10} to 3
+
+	set {cardMaxLevel::11} to 4
+
+	set {cardLevelLore::1::1} to "Have a <u>5%%</u> chance to recieve strength 1 after attacking"
+	set {cardLevelLore::1::2} to "Have a <u>10%%</u> chance to recieve strength 1 after attacking"
+	set {cardLevelLore::1::3} to "Have a <u>15%%</u> chance to recieve strength 1 after attacking"
+	set {cardLevelLore::2::1} to "Have a <u>50%%</u> chance of reviving when dying (1 time use per run)"
+	set {cardLevelLore::2::1} to "Have a <u>100%%</u> chance of reviving when dying (1 time use per run)"
+	set {cardLevelLore::3::1} to "Start the run with the Extractor item and Driller item"
+	set {cardLevelLore::4::1} to "Start the run with <u>2</u> golden heads"
+	set {cardLevelLore::4::2} to "Start the run with <u>4</u> golden heads"
+	set {cardLevelLore::4::3} to "Start the run with <u>6</u> golden heads"
+	set {cardLevelLore::5::1} to "Recieve a <u>5%%</u> movement speed buff"
+	set {cardLevelLore::5::2} to "Recieve a <u>10%%</u> movement speed buff"
+	set {cardLevelLore::5::3} to "Recieve a <u>15%%</u> movement speed buff"
+	set {cardLevelLore::5::4} to "Recieve a <u>20%%</u> movement speed buff"
+	set {cardLevelLore::6::1} to "Recieve an extra <u>1</u> heart"
+	set {cardLevelLore::6::2} to "Recieve an extra <u>2</u> hearts"
+	set {cardLevelLore::6::3} to "Recieve an extra <u>3</u> hearts"
+	set {cardLevelLore::6::4} to "Recieve an extra <u>4</u> hearts"
+	set {cardLevelLore::6::5} to "Recieve an extra <u>5</u> hearts"
+	set {cardLevelLore::7::1} to "Increase your stephight to a full block"
+	set {cardLevelLore::8::1} to "Loose 2 hearts but half your height"
+	set {cardLevelLore::9::1} to "Be able to mine <u>0.5</u> blocks farther away"
+	set {cardLevelLore::9::2} to "Be able to mine <u>1.0</u> blocks farther away"
+	set {cardLevelLore::9::3} to "Be able to mine <u>1.5</u> blocks farther away"
+	set {cardLevelLore::10::1} to "Increases your base mining speed by <u>10%%</u>"
+	set {cardLevelLore::10::2} to "Increases your base mining speed by <u>20%%</u>"
+	set {cardLevelLore::10::3} to "Increases your base mining speed by <u>30%%</u>"
+	set {cardLevelLore::11::1} to "Reduces fall damage by <u>25%%</u>"
+	set {cardLevelLore::11::2} to "Reduces fall damage by <u>50%%</u>"
+	set {cardLevelLore::11::3} to "Reduces fall damage by <u>75%%</u>"
+	set {cardLevelLore::11::4} to "Reduces fall damage by <u>100%%</u>"
+
+	# Card ID starts at 0 so we offset the total cards by -1.
+	set {totalCards} to -1
+	loop {card::*}:
+		add 1 to {totalCards}
+
+
+	set {_waited} to 0
+	while {-minerushDatabase} is not set:
+		if {_waited} >= 200:
+			send "[MineRush] No database connection, block_points not saved" to console
+			stop
+		wait 1 tick
+		add 1 to {_waited}
+	loop {blockValue::*}:
+		execute "INSERT INTO block_points (item_name, points_per_unit) VALUES (?, ?) ON DUPLICATE KEY UPDATE points_per_unit = VALUES(points_per_unit)" in {-minerushDatabase} with arguments loop-index, and loop-value

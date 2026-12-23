@@ -1,0 +1,67 @@
+# Info about the run servers, for picking where to send a player.
+# A function can't return the result of a query (the query makes it wait), so the lobby
+# loads every run server's row into memory every 2 seconds and the functions below read that.
+
+every 2 seconds:
+	execute "SELECT server_name, IF(last_heartbeat < NOW() - INTERVAL 15 SECOND, 'down', COALESCE(status, 'open')) AS status, players, COALESCE(active_runs, 0) AS runs, COALESCE(max_runs, 0) AS maxruns, COALESCE(available_worlds, 0) AS worlds, tps FROM network_servers WHERE role = 'run' ORDER BY server_name" in {-minerushDatabase} and store the result in {_r::*}
+	set {_error} to last sql error
+	delete {-runServers::*}
+	delete {-serverInfo::*}
+	if {_error} is set:
+		# With no info every server counts as down, so nobody gets sent anywhere
+		if {-serverInfoError} is not {_error}:
+			set {-serverInfoError} to {_error}
+			send "Loading run server info failed: %{_error}%" to console
+		stop
+	delete {-serverInfoError}
+	loop {_r::server_name::*}:
+		set {_row} to loop-index
+		set {-runServers::%{_row}%} to loop-value
+		loop "status", "players", "runs", "maxruns", "worlds" and "tps":
+			set {-serverInfo::%loop-value-1%::%loop-value-2%} to {_r::%loop-value-2%::%{_row}%}
+
+
+# Every run server's name in order: "run1", "run2", ...
+function runServers() :: texts:
+	return {-runServers::*}
+
+# "open", "draining", "generating", "restarting" or "down" (no heartbeat for 15 seconds)
+function serverStatus(server: text) :: text:
+	return {-serverInfo::%{_server}%::status} ? "down"
+
+# Players connected to the server
+function serverPlayers(server: text) :: number:
+	return {-serverInfo::%{_server}%::players} ? 0
+
+# Players in a run, plus players sent there in the last 15 seconds who may not be counted yet
+function serverRuns(server: text) :: number:
+	return ({-serverInfo::%{_server}%::runs} ? 0) + recentlySent({_server})
+
+# Most runs the server allows at once
+function serverMaxRuns(server: text) :: number:
+	return {-serverInfo::%{_server}%::maxruns} ? 0
+
+# How many more players can start a run there
+function serverFreeSlots(server: text) :: number:
+	return max(0, serverMaxRuns({_server}) - serverRuns({_server}))
+
+# Unused worlds left, minus one for each player already on the way
+function serverWorlds(server: text) :: number:
+	return max(0, ({-serverInfo::%{_server}%::worlds} ? 0) - recentlySent({_server}))
+
+function serverTps(server: text) :: number:
+	return {-serverInfo::%{_server}%::tps} ? 0
+
+# Call this right before sending a player. Without it, players who /start at the same moment
+# all see the same free slot, because the numbers in the database are a few seconds old.
+function markSent(p: player, server: text):
+	set {-sentTo::%{_server}%::%uuid of {_p}%} to now
+
+function recentlySent(server: text) :: number:
+	set {_count} to 0
+	loop {-sentTo::%{_server}%::*}:
+		if difference between loop-value and now is less than 15 seconds:
+			add 1 to {_count}
+		else:
+			delete {-sentTo::%{_server}%::%loop-index%}
+	return {_count}

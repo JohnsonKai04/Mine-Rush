@@ -1,0 +1,29 @@
+on inventory click:
+	if click type is shift+lmb or shift+rmb:
+		cancel event
+	if type of event-inventory is not player inventory:
+		set {_name} to uncolored name of event-inventory
+		set {_item} to uncolored name of event-item
+
+		if {_name} contains "Main Menu":
+			cancel event
+			if {_item} contains uncolored "Settings":
+				make player execute command "/settings"
+				playBookSound(player)
+			else if {_item} contains uncolored "Start Run":
+				make player execute command "/start"
+				close the inventory of the player
+			else if {_item} contains uncolored "Enchants":
+				make player execute command "/enchants"
+				playBookSound(player)
+			else if {_item} contains uncolored "Booster Cards":
+				make player execute command "/booster"
+				playBookSound(player)
+			else if {_item} contains uncolored "Enchants":
+				make player execute command "/enchants"
+				playBookSound(player)
+			else if {_item} contains uncolored "Leaderboard":
+				make player execute command "/leaderboard"
+		
+		if {_name} contains "Custom Enchantments":
+			cancel event

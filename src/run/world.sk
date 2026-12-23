@@ -1,0 +1,119 @@
+on server start:
+	wait 2 seconds
+	loadAllWorlds()
+
+
+every 5 seconds:
+	if {-serverStatus} is "restarting":
+		setServerStatus("open")
+	if {allowAutoWorldGen} is false:
+		stop
+	if {-serverStatus} is "generating":
+		if {locks::*} is set:
+			stop
+		setServerStatus("restarting")
+		send "All workers have finished working restarting the server to clean up memory" to console
+		restart the server
+	if size of {worldArray::*} is less than or equal to ({maxWorlds} * 0.1):
+		setServerStatus("draining")
+	if {fillRequest} is true:
+		delete {fillRequest}
+		setServerStatus("draining")
+	if {-serverStatus} is "draining":
+		if the number of all players is not 0:
+			stop
+		setServerStatus("generating")
+		assignWorkers()
+
+function loadAllWorlds():
+	loop {worldArray::*}:
+		load world (namespaced key from "run_%loop-value%:overworld")
+		setGamerules(world "run_%loop-value%_overworld")
+		wait 20 ticks
+	send "All worlds have been loaded" to console
+
+function assignWorkers():
+	set {_wPerWorker} to round(({maxWorlds} - size of {worldArray::*}) / {maxWorldsPerGen})
+	loop {maxWorldsPerGen} times:
+		generateWorlds(loop-iteration, {_wPerWorker})
+		wait 5 second
+
+function generateWorlds(worker: integer, worlds: integer):
+	set {locks::%{_worker}%} to true
+	send "[Status] Worker ID: %{_worker}% Has begun work on %{_worlds}% worlds. He is now locked." to console
+
+	loop {_worlds} times:
+		if {allowAutoWorldGen} is not true:
+			send "[Warning] Autogen is not true cancelling all world generations for lock %{_worker}%" to console
+			delete {locks::%{_worker}%}
+			exit
+
+		add 1 to {worldID}
+		set {_ID} to {worldID}
+
+		# Generates new world
+		set {_w} to a new world creator with key "run_%{_ID}%:overworld"
+		set environment of {_w} to overworld
+		load world from creator {_w}
+
+		set {_world} to world "run_%{_ID}%_overworld"
+
+		async load chunks within location(500, 0, 500, {_world}) and location(-500, 0, -500, {_world})
+		setGamerules({_world})
+		wait 1 second
+		if {_world} is set:
+			add {_ID} to {worldArray::*}
+
+	send "[Status] Worker ID: %{_worker}% has finished working on %{_worlds}% worlds. He is now unlocked." to console
+	delete {locks::%{_worker}%}
+
+
+
+function retNextRunID() :: integer:
+	set {_ID} to the first element of {worldArray::*}
+	remove {_ID} from {worldArray::*}
+	return {_ID}
+
+function loadRun(ID: integer):
+	load world (namespaced key from "run_%{_ID}%:overworld")
+	#load world "run_%{_ID}%_overworld"
+	setGamerules(world "run_%{_ID}%_overworld")
+
+function retRunLoc(ID: integer) :: location:
+	return location(0,150,0, world("run_%{_ID}%_overworld"))
+
+function deleteRun(ID: integer):
+	wait 15 seconds
+	unload world "run_%{_ID}%_overworld"
+	wait 1 tick
+	delete world file for world with key (namespaced key from "run_%{_ID}%:overworld")
+
+function returnWorldID(p: player) :: integer:
+	set {_parts::*} to "%name of (world of {_p})%" split at "_"
+	return {_parts::2} parsed as an integer
+
+
+function setGamerules(world: world):
+	set gamerule minecraft:advance_time of {_world} to false
+	set gamerule minecraft:advance_weather of {_world} to false
+	set gamerule minecraft:allow_entering_nether_using_portals of {_world} to false
+	set gamerule minecraft:block_drops of {_world} to false
+	set gamerule minecraft:entity_drops of {_world} to false
+	set gamerule minecraft:fire_spread_radius_around_player of {_world} to 0
+	set gamerule minecraft:immediate_respawn of {_world} to true
+	set gamerule minecraft:keep_inventory of {_world} to true
+	set gamerule minecraft:spawn_phantoms of {_world} to false
+	set gamerule minecraft:mob_drops of {_world} to false
+	set gamerule minecraft:spread_vines of {_world} to false
+	set gamerule minecraft:spawner_blocks_work of {_world} to false
+	set gamerule minecraft:respawn_radius of {_world} to 0
+	set gamerule minecraft:pvp of {_world} to false
+	set gamerule minecraft:locator_bar of {_world} to false
+	set gamerule minecraft:show_advancement_messages of {_world} to false
+	set gamerule minecraft:spawn_wandering_traders of {_world} to false
+	set gamerule minecraft:command_blocks_work of {_world} to false
+
+command /refillServer:
+	permission: op
+	trigger:
+		set {fillRequest} to true

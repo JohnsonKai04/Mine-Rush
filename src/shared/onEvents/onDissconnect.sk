@@ -1,0 +1,8 @@
+on disconnect:
+	if {setting::%player%::volume} is set:
+		saveSettingsToDb(player)
+		wait 0.5 seconds
+	delete {setting::%player%::*}
+	delete {boostercard::level::%player%::*}
+	delete {boostercard::active::%player%}
+	delete {openingBoosterPack::%player%}

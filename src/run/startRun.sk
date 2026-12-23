@@ -1,0 +1,109 @@
+on join:
+	wait 1 tick
+	apply potion effect of blindness to {_p} for 6 seconds:
+		hide particles
+		hide icon
+	startRun(player)
+	wait 0.5 seconds
+	loadSettingData(player)
+	loadBoosterData(player)
+
+# Starts a run for a player who just joined this run server (called from onRunJoin.sk).
+function startRun(p: player):
+	wait 0.5 seconds
+	setState({_p}, 1)
+	# Sets the world and the ID --------------------------------------------------------------------------------------
+	set {_ID} to retNextRunID()
+	if {_ID} is not set:
+		send "%{msg::error}% There are no generated worlds avalible to play on please notify NotAWatermelon as this is a bug" to {_p}
+		log("%{_p}% tried to start a run but there were no avalible worlds", "generic", 2)
+		setState({_p}, 0)
+		stop
+	givePoints({_p}, 0)
+
+
+	# Begins teleporting the player --------------------------------------------------------------------------------------
+	send title "<b><color:#FFC400>Starting in 3...</color></b>" to {_p}
+	playDing({_p})
+	wait 1 second
+
+	send title "<b><color:#FF7200>Starting in 2...</color></b>" to {_p}
+	playDing({_p})
+	wait 1 second
+
+	send title "<b><color:#FF3E00>Starting in 1...</color></b>" to {_p}
+	playDing({_p})
+	wait 1 second
+
+	send title "<b><rainbow>Good Luck</rainbow></b>" to {_p}
+	playDing({_p})
+	wait 0.4 seconds
+	playDing({_p})
+	wait 0.4 seconds
+	playDing({_p})
+	wait 0.2 seconds
+	apply potion effect of slow falling to {_p} for 90 seconds:
+		hide particles
+		hide icon
+
+	# Teleports player to world --------------------------------------------------------------------------------------
+	loadRun({_ID})
+	if {_world} is not set:
+		set {_world} to retRunLoc({_ID})
+	teleport {_p} to {_world}
+	log("%{_p}% is starting run with world ID %{_ID}%")
+
+	# removes players slow falling when hitting the ground
+	asyncAircheck({_p})
+	set gamemode of {_p} to survival
+	make {_p} vulnerable
+	heal {_p}
+	feed {_p}
+	if returnSetting({_p}, "nightvision") is 1:
+		apply potion effect of night vision to {_p} for 60 minutes:
+			hide particles
+			hide icon
+
+	# Items --------------------------------------------------------------------------------------
+	give nether star named {customItem::shop::name} to {_p}
+	set {_pickaxe} to unbreakable stone pickaxe named {pickaxe::tier::stone}
+	add hide unbreakable to item flags of {_pickaxe}
+	add hide attributes to item flags of {_pickaxe}
+	give {_pickaxe} to {_p}
+	give 16 cooked beef to {_p}
+
+	# Booster card implimentation --------------------------------------------------------------------------------------
+	extractionExpertCard({_p})
+	headMasterCard({_p})
+
+	speedCard({_p})
+	healthCard({_p})
+	stepCard({_p})
+	minionCard({_p})
+	reachCard({_p})
+	efficiencyCard({_p})
+	falldamageCard({_p})
+
+	# Boss bar --------------------------------------------------------------------------------------
+	set {pointBar::%{_p}%} to a green boss bar
+	set progress of {pointBar::%{_p}%} to 0
+	set style of {pointBar::%{_p}%} to solid
+	add {_p} to viewer of {pointBar::%{_p}%}
+	updatePointsBar({_p})
+
+	# Stats --------------------------------------------------------------------------------------
+	set {-currentGameStats::%{_p}%::misc::duration} to now
+	set {-currentGameStats::%{_p}%::misc::worldID} to returnWorldID({_p})
+
+	# Starts the difficulty timer (see difficulties.sk)
+	difficultyBegin({_p})
+
+	wait 3 seconds
+	loopMusic({_p})
+
+
+function asyncAircheck(p: player):
+	wait 1 tick
+	while block below {_p} is air:
+		wait 10 ticks
+	remove slow falling from {_p}'s active potion effects
