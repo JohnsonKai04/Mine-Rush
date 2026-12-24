@@ -18,16 +18,22 @@ on fishing rod cast:
 				push player towards location of fishing hook at speed 3
 				delete current fish hook of player
 				set {inFlight::%player%} to true
+				set {inFlightTime::%player%} to now
 				stop
 			wait 5 ticks
 
 		
 # Prevents grappling hook from doing damage to player
 on damage:
-	if damage cause is fall:
-		if {inFlight::%victim%} is true:
-			cancel event
-			delete {inFlight::%victim%}
+	if damage cause is not fall:
+		stop
+
+	if {inFlight::%victim%} is not true:
+		stop
+	
+	if {inFlightTime::%player%} is more than 30 seconds ago:
+		cancel event
+		delete {inFlight::%victim%}
 
 on right click using player head:
 	if uncolored name of player's held item is uncolored {customItem::ghead::Name}:

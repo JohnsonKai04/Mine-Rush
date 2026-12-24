@@ -2,14 +2,14 @@ on load:
 	if {allowAutoWorldGen} is not set:
 		set {allowAutoWorldGen} to false
 	# Drop blacklist
-	set {DropBlacklist::*} to {pickaxe::tier::stone}
-	add {pickaxe::tier::iron} to {DropBlacklist::*}
-	add {pickaxe::tier::diamond} to {DropBlacklist::*}
-	add {pickaxe::tier::netherite} to {DropBlacklist::*}
-	add {sword::tier::stone} to {DropBlacklist::*}
-	add {sword::tier::iron} to {DropBlacklist::*}
-	add {sword::tier::diamond} to {DropBlacklist::*}
-	add {sword::tier::netherite} to {DropBlacklist::*}
+	set {DropBlacklist::*} to {-pickaxe::tier::stone}
+	add {-pickaxe::tier::iron} to {DropBlacklist::*}
+	add {-pickaxe::tier::diamond} to {DropBlacklist::*}
+	add {-pickaxe::tier::netherite} to {DropBlacklist::*}
+	add {-sword::tier::stone} to {DropBlacklist::*}
+	add {-sword::tier::iron} to {DropBlacklist::*}
+	add {-sword::tier::diamond} to {DropBlacklist::*}
+	add {-sword::tier::netherite} to {DropBlacklist::*}
 	add {customItem::shop::name} to {DropBlacklist::*}
 
 	# General

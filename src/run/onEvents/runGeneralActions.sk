@@ -1,3 +1,6 @@
+on mine of beacon:
+	cancel event
+
 # Awards points to the nearest player when an explosion happens
 on explosion:
 	set {_p} to nearest player in radius 50 around event-position

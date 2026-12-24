@@ -6,19 +6,29 @@ on server start:
 every 5 seconds:
 	if {-serverStatus} is "restarting":
 		setServerStatus("open")
+
 	if {allowAutoWorldGen} is false:
 		stop
+
 	if {-serverStatus} is "generating":
 		if {locks::*} is set:
 			stop
+
 		setServerStatus("restarting")
 		send "All workers have finished working restarting the server to clean up memory" to console
+		wait 5 ticks
 		restart the server
+
 	if size of {worldArray::*} is less than or equal to ({maxWorlds} * 0.1):
-		setServerStatus("draining")
+		if runServers() is less than 2:
+			setServerStatus("draining")
+		else if size of {worldArray::*} is 0:
+			setServerStatus("draining")
+
 	if {fillRequest} is true:
 		delete {fillRequest}
 		setServerStatus("draining")
+
 	if {-serverStatus} is "draining":
 		if the number of all players is not 0:
 			stop
@@ -69,6 +79,12 @@ function generateWorlds(worker: integer, worlds: integer):
 
 
 
+function downServers() :: texts:
+	loop runServers():
+		if serverStatus(loop-value) is not "open":
+			add 1 to {_count}
+	return {_count}
+
 function retNextRunID() :: integer:
 	set {_ID} to the first element of {worldArray::*}
 	remove {_ID} from {worldArray::*}
@@ -84,7 +100,7 @@ function retRunLoc(ID: integer) :: location:
 
 function deleteRun(ID: integer):
 	wait 15 seconds
-	unload world "run_%{_ID}%_overworld"
+	unload world "run_%{_ID}%_overworld" without saving
 	wait 1 tick
 	delete world file for world with key (namespaced key from "run_%{_ID}%:overworld")
 
@@ -117,3 +133,16 @@ command /refillServer:
 	permission: op
 	trigger:
 		set {fillRequest} to true
+
+function requestRestartIfDue():
+	if {allowAutoWorldGen} is not true:
+		stop
+	execute "SELECT server_name FROM network_servers WHERE role = 'run' AND last_restarted <= NOW() - INTERVAL 24 HOUR AND last_heartbeat >= NOW() - INTERVAL 15 SECOND AND NOT EXISTS (SELECT 1 FROM network_servers busy WHERE busy.role = 'run' AND busy.status <> 'open' AND busy.last_heartbeat >= NOW() - INTERVAL 5 MINUTE) ORDER BY last_restarted, server_name LIMIT 1" in {-minerushDatabase} and store the result in {_r::*}
+	if last sql error is set:
+		send "Checking for a due restart failed: %last sql error%" to console
+		stop
+	if {_r::server_name::1} is {-SERVERNAME}:
+		set {fillRequest} to true
+
+every 30 minutes:
+	requestRestartIfDue()

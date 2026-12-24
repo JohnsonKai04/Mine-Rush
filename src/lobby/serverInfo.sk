@@ -20,11 +20,6 @@ every 2 seconds:
 		loop "status", "players", "runs", "maxruns", "worlds" and "tps":
 			set {-serverInfo::%loop-value-1%::%loop-value-2%} to {_r::%loop-value-2%::%{_row}%}
 
-
-# Every run server's name in order: "run1", "run2", ...
-function runServers() :: texts:
-	return {-runServers::*}
-
 # "open", "draining", "generating", "restarting" or "down" (no heartbeat for 15 seconds)
 function serverStatus(server: text) :: text:
 	return {-serverInfo::%{_server}%::status} ? "down"

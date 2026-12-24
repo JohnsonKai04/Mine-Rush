@@ -53,15 +53,15 @@ function bloodLustCard(p: player):
 # Implimented in endGame.sk
 function secondLife(p: player) :: boolean:
 	if retActiveCard({_p}) is 2:
-		if {keepDead::%{_p}%} is true:
-			delete {keepDead::%{_p}%}
+		if {-keepDead::%{_p}%} is true:
+			delete {-keepDead::%{_p}%}
 			return false
-		if {secondLifeUsed::%{_p}%} is not true:
+		if {-secondLifeUsed::%{_p}%} is not true:
 			chance of 50%:
 				set health of {_p} to 5
 				apply potion effect of regeneration 3 to {_p} for 10 seconds
 				apply potion effect of speed 2 to {_p} for 10 seconds
-				set {secondLifeUsed::%{_p}%} to true
+				set {-secondLifeUsed::%{_p}%} to true
 				send "<b><gradient:#0CF11B:#E7FF00:#0CF11B>Saved by [Second Life]" to {_p}
 				play sound "item.totem.use" with volume returnSetting({_p}, "volume") to {_p}
 				return true
@@ -86,6 +86,7 @@ function speedCard(p: player):
 function healthCard(p: player):
 	if retActiveCard({_p}) is 6:
 		set {_p}'s max health attribute to (20 + ((retCardLevel({_p}, 6) ? 0) * 2))
+		heal {_p}
 
 function stepCard(p: player):
 	if retActiveCard({_p}) is 7:
@@ -282,6 +283,12 @@ function activateCard(p: player, ID: integer):
 	transaction on {-minerushDatabase}:
 		execute "INSERT INTO players (uuid, username) VALUES (?, ?) ON DUPLICATE KEY UPDATE username = VALUES(username)" in {-minerushDatabase} with arguments "%{_p}'s uuid%", and name of {_p}
 		execute "UPDATE players SET active_card_id = ? WHERE uuid = ?" in {-minerushDatabase} with arguments {_ID}, and "%{_p}'s uuid%"
+
+function clearActiveCard(p: player):
+	delete {boostercard::active::%{_p}%}
+
+	transaction on {-minerushDatabase}:
+		execute "UPDATE players SET active_card_id = NULL WHERE uuid = ?" in {-minerushDatabase} with arguments "%{_p}'s uuid%"
 
 function addBoosterPack(p: player, amount: integer):
 	set {boosterpacks::%{_p}%} to {boosterpacks::%{_p}%} + {_amount}

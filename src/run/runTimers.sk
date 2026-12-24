@@ -8,42 +8,42 @@
 # Default time inbetween difficulties is 8 minutes (is set in onLoad.sk)
 # 6 Different difficulties. Each difficulty lasts 8 minutes by default which can be changed in onLoad.sk
 function difficultyBegin(p: player):
-	set {difficulty::%{_p}%} to 1
+	set {-difficulty::%{_p}%} to 1
 
 	set {_true} to true
 	while {_true} is true:
-		if {difficulty::%{_p}%} is 1:
+		if {-difficulty::%{_p}%} is 1:
 			beginDifficulty1({_p})
 
-		if {difficulty::%{_p}%} is 2:
+		if {-difficulty::%{_p}%} is 2:
 			beginDifficulty2({_p})
 
-		if {difficulty::%{_p}%} is 3:
+		if {-difficulty::%{_p}%} is 3:
 			beginDifficulty3({_p})
 
-		if {difficulty::%{_p}%} is 4:
+		if {-difficulty::%{_p}%} is 4:
 			beginDifficulty4({_p})
 
-		if {difficulty::%{_p}%} is 5: 
+		if {-difficulty::%{_p}%} is 5: 
 			beginDifficulty5({_p})
 
-		if {difficulty::%{_p}%} is 6:
+		if {-difficulty::%{_p}%} is 6:
 			beginDifficulty6({_p})
 
 		# Every 15 seconds increase bar by 1.667 for 15 minutes. reloops after every difficulty increase.
 		loop 60 times:
 			if state({_p}) is 1:
-				add 1.667 to {pointBar::progress::%{_p}%}
-				set progress of {pointBar::%{_p}%} to {pointBar::progress::%{_p}%}
+				add 1.667 to {-pointBar::progress::%{_p}%}
+				set progress of {-pointBar::%{_p}%} to {-pointBar::progress::%{_p}%}
 				wait "%{defaultSpeed}% seconds" parsed as timespan
 			else:
 				stop # Stops difficulty from increasing
-		set {pointBar::progress::%{_p}%} to 0
-		add 1 to {difficulty::%{_p}%}
+		set {-pointBar::progress::%{_p}%} to 0
+		add 1 to {-difficulty::%{_p}%}
 
 
 function loopMusic(p: player):
-	set {_map::*} to "music_disc.creator=176", and "music_disc.otherside=195", and "music_disc.pigstep=148", and "music_disc.lava.chicken=135", and "music_disc.tears=175"
+	set {_map::*} to "music_disc.creator=176", and "music_disc.otherside=195", and "music_disc.pigstep=148", and "music_disc.lava_chicken=135", and "music_disc.tears=175"
 	set {_song} to a random integer between 1 and size of {_map::*}
 	while state({_p}) is 1:
 		if returnSetting({_p}, "startingMusic") is 0:
@@ -79,6 +79,3 @@ every 25 minutes in world "world":
 				send "%{tipPrefix}%Some client side mods such as ""simple F3"" can visually break the point bar." to loop-player
 				delete {tip}
 			send " " to loop-player
-
-on server ping:
-	set the motd to "<b><gradient:#FF4B4B:#FF8B2D:#FFD031:#DCFF39:#6DFF45:#3BFFC7:#58D0FF:#5489FF>Minerush [26.1.2] ┊┊</gradient></b> <gradient:#00FFCC:#26FFB2:#4DFF99:#73FF80:#99FF66:#BFFF4D><b>🥇 </b>%{topPlayer::1}%: 💎%formatNumber({topPoints::1})%</gradient>          <color:#FF4B4B>🌟  <color:#6DFF45>⛏  <color:#58D0FF>🌟   <gradient:#FF4B4B:#FF8B2D:#FFD031:#DCFF39:#6DFF45:#3BFFC7:#58D0FF:#5489FF><b><u>Stats.notamelon.com</u></b></gradient>   <color:#FF4B4B>🌟  <color:#6DFF45>⛏  <color:#58D0FF>🌟"

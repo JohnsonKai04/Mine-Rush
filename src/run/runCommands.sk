@@ -1,7 +1,7 @@
 command /setdifficulty [<number>]:
 	permission: mineRush.admin
 	trigger:
-		set {difficulty::%player%} to arg-1
+		set {-difficulty::%player%} to arg-1
 		send "Difficulty set to: %arg-1%" to player
 on tab complete of "/setdifficulty":
 	set tab completion to "1" and "2" and "3" and "4" and "5" and "6"

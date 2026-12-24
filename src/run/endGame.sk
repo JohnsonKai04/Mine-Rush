@@ -42,7 +42,7 @@ command /endGame:
 	trigger:
 		if state(player) is 1:
 			# Second life avoidence:
-			set {keepDead::%player%} to true
+			set {-keepDead::%player%} to true
 			kill player
 		else:
 			send "%{color::error}%Error: you are not in a run" to player
@@ -87,22 +87,23 @@ function enterLobby(p: player):
 function deletePlayerVariables(p: player):
 	# To account for database delays there is a locking system starting and ending in db.sk
 	if {playerSaveLock::%{_p}%} is true:
-		set {playerDeleteLock::%{_p}%} to true
+		set {-playerDeleteLock::%{_p}%} to true
 		wait 5 seconds
 		
-	delete {difficulty::%{_p}%}
-	delete {pickaxe::tier::%{_p}%}
-	delete {sword::tier::%{_p}%}
-	delete {armor::tier::%{_p}%}
-	delete {enchantTier::%{_p}%::*}
-	delete {customEnchantTier::%{_p}%::*}
-	remove {_p} from viewer of {pointBar::%{_p}%}
-	delete {pointBar::%{_p}%}
-	delete {streak::value::%{_P}%}
-	delete {enchantCostMultiplier::%{_p}%::*}
-	delete {secondLifeUsed::%{_p}%}
-	delete {playerDeleteLock::%{_p}%}
-	delete {keepDead::%{_p}%}
+	delete {-difficulty::%{_p}%}
+	delete {-pickaxe::tier::%{_p}%}
+	delete {-sword::tier::%{_p}%}
+	delete {-armor::tier::%{_p}%}
+	delete {-enchantTier::%{_p}%::*}
+	delete {-customEnchantTier::%{_p}%::*}
+	remove {_p} from viewer of {-pointBar::%{_p}%}
+	delete {-pointBar::%{_p}%}
+	delete {-pointBar::progress::%{_p}%}
+	delete {-streak::value::%{_p}%}
+	delete {-enchantCostMultiplier::%{_p}%::*}
+	delete {-secondLifeUsed::%{_p}%}
+	delete {-playerDeleteLock::%{_p}%}
+	delete {-keepDead::%{_p}%}
 
 
 function endMsg(p: player):

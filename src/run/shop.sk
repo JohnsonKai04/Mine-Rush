@@ -47,19 +47,19 @@ function chargePlayer(p: player, item: text, multiplier: number = 1) :: boolean:
 function purchaseArmor(p: player, item: text):
 	if chargePlayer({_p}, {_item}) is true:
 		if {_item} is "leather armor":
-			set {armor::tier::%{_p}%} to "leather"
+			set {-armor::tier::%{_p}%} to "leather"
 			set {_helmet} to unbreakable leather helmet
 			set {_chestplate} to unbreakable leather chestplate
 			set {_leggings} to unbreakable leather leggings
 			set {_boots} to unbreakable leather boots
 		else if {_item} is "iron armor":
-			set {armor::tier::%{_p}%} to "iron"
+			set {-armor::tier::%{_p}%} to "iron"
 			set {_helmet} to unbreakable iron helmet
 			set {_chestplate} to unbreakable iron chestplate
 			set {_leggings} to unbreakable iron leggings
 			set {_boots} to unbreakable iron boots
 		else if {_item} is "diamond armor":
-			set {armor::tier::%{_p}%} to "diamond"
+			set {-armor::tier::%{_p}%} to "diamond"
 			set {_helmet} to unbreakable diamond helmet
 			set {_chestplate} to unbreakable diamond chestplate
 			set {_leggings} to unbreakable diamond leggings
@@ -93,13 +93,13 @@ function purchasePickaxe(p: player, item: text, upgrade: text):
 				set {_slot} to index of loop-slot
 				loop enchantments of loop-item:
 					add loop-value-2 to {_enchants::*}
-				set {pickaxe::tier::%{_p}%} to {_name::1}
+				set {-pickaxe::tier::%{_p}%} to {_name::1}
 				set loop-item to air
-				set {_pickaxe} to unbreakable ({_upgrade} parsed as an item type) named {pickaxe::tier::%{_name::1}%}
+				set {_pickaxe} to unbreakable ({_upgrade} parsed as an item type) named {-pickaxe::tier::%{_name::1}%}
 				set slot {_slot} of {_p} to {_pickaxe}
 				loop {_enchants::*}:
 					enchant loop-item-1 with loop-value-2
-				loop {customEnchantTier::%{_p}%::*}:
+				loop {-customEnchantTier::%{_p}%::*}:
 					applyCustomEnchant({_p}, loop-index)
 				stop loop
 	make {_p} execute command "/shop"
@@ -109,45 +109,46 @@ function purchasePickaxe(p: player, item: text, upgrade: text):
 # loops players inventory to find the sword they have based off of the name, removes the old sword and gives the new, updates the variable with their current sword level
 function purchaseWeapon(p: player, item: text):
 	if chargePlayer({_p}, {_item}) is true:
-		if {sword::tier::%{_p}%} is not set:
-			give unbreakable stone sword named {sword::tier::stone} to {_p}
-			set {sword::tier::%{_p}%} to "stone"
+		if {-sword::tier::%{_p}%} is not set:
+			give unbreakable stone sword named {-sword::tier::stone} to {_p}
+			set {-sword::tier::%{_p}%} to "stone"
 		else:
 			loop all items in the inventory of {_p}:
-				if name of loop-item is {sword::tier::stone}:
+				if name of loop-item is {-sword::tier::stone}:
+					set {_slot} to index of loop-slot
 					loop enchantments of loop-item:
 						set {_enchant::%loop-iteration-2%} to loop-value-2
 					set loop-item to air
-					give unbreakable iron sword named {sword::tier::iron} to {_p}
+					set {_slot} of {_p} to unbreakable iron sword named {-sword::tier::iron}
 					loop {_enchant::*}:
 						enchant loop-item with {_enchant::%loop-iteration-2%}
-					set {sword::tier::%{_p}%} to "iron"
+					set {-sword::tier::%{_p}%} to "iron"
 					stop loop
-				else if name of loop-item is {sword::tier::iron}:
+				else if name of loop-item is {-sword::tier::iron}:
 					loop enchantments of loop-item:
 						set {_enchant::%loop-iteration-2%} to loop-value-2
 					set loop-item to air
-					give unbreakable diamond sword named {sword::tier::diamond} to {_p}
+					set {_slot} of {_p} to unbreakable diamond sword named {-sword::tier::diamond}
 					loop {_enchant::*}:
 						enchant loop-item with {_enchant::%loop-iteration-2%}
-					set {sword::tier::%{_p}%} to "diamond"
+					set {-sword::tier::%{_p}%} to "diamond"
 					stop loop
-				else if name of loop-item is {sword::tier::diamond}:
+				else if name of loop-item is {-sword::tier::diamond}:
 					loop enchantments of loop-item:
 						set {_enchant::%loop-iteration-2%} to loop-value-2
 					set loop-item to air
-					give unbreakable netherite sword named {sword::tier::netherite} to {_p}
+					set {_slot} of {_p} to unbreakable netherite sword named {-sword::tier::netherite}
 					loop {_enchant::*}:
 						enchant loop-item with {_enchant::%loop-iteration-2%}
-					set {sword::tier::%{_p}%} to "netherite"
+					set {-sword::tier::%{_p}%} to "netherite"
 					stop loop
 	make {_p} execute command "/shop"
 
 function purchaseEnchant(p: player, item: text, enchantName: text):
-	if chargePlayer({_p}, {_enchantName}, {enchantCostMultiplier::%{_p}%::%{_enchantName}%}) is true:
-		add 1 to {enchantTier::%{_p}%::%{_enchantName}%}
-		set {enchantCostMultiplier::%{_p}%::%{_enchantName}%} to {enchantTier::%{_p}%::%{_enchantName}%} * 3
-		set {_enchantment} to "%{_enchantName}% %{enchantTier::%{_p}%::%{_enchantName}%}%" parsed as enchantment type
+	if chargePlayer({_p}, {_enchantName}, {-enchantCostMultiplier::%{_p}%::%{_enchantName}%}) is true:
+		add 1 to {-enchantTier::%{_p}%::%{_enchantName}%}
+		set {-enchantCostMultiplier::%{_p}%::%{_enchantName}%} to {-enchantTier::%{_p}%::%{_enchantName}%} * 3
+		set {_enchantment} to "%{_enchantName}% %{-enchantTier::%{_p}%::%{_enchantName}%}%" parsed as enchantment type
 
 		# Checks if item is armor if not enchants all other items
 		if {_item} is "armor":
@@ -161,10 +162,10 @@ function purchaseEnchant(p: player, item: text, enchantName: text):
 	make {_p} execute command "/shop"
 
 function applyCustomEnchant(p: player, enchantName: text) :: boolean:
-	set {_roman} to convertToRoman({customEnchantTier::%{_p}%::%{_enchantName}%})
-	set {_romanPrevious} to convertToRoman(({customEnchantTier::%{_p}%::%{_enchantName}%} - 1))
+	set {_roman} to convertToRoman({-customEnchantTier::%{_p}%::%{_enchantName}%})
+	set {_romanPrevious} to convertToRoman(({-customEnchantTier::%{_p}%::%{_enchantName}%} - 1))
 	loop all items in the inventory of {_p}:
-		loop {pickaxe::tier::*}:
+		loop {-pickaxe::tier::*}:
 			if name of loop-item is loop-value-2: # item found
 				loop lore of loop-item:
 					if unformatted loop-value-3 is unformatted "%{%{_enchantName}%::name}% %{_romanPrevious}%":
@@ -175,14 +176,14 @@ function applyCustomEnchant(p: player, enchantName: text) :: boolean:
 				return true
 
 function purchaseCustomEnchant(p: player, enchantName: text):
-	set {_check} to 1 + {customEnchantTier::%{_p}%::%{_enchantName}%}
+	set {_check} to 1 + {-customEnchantTier::%{_p}%::%{_enchantName}%}
 	if {%{_enchantName}%::chance::%{_check}%} is not set:
 		send "<gradient:#F10C31:#8F1D26>Maxed Level Reached!</gradient>" to {_p}
 		playErrorSound({_p})
 
-	else if chargePlayer({_p}, {_enchantName}, {enchantCostMultiplier::%{_p}%::%{_enchantName}%}) is true:
-		add 1 to {customEnchantTier::%{_p}%::%{_enchantName}%}
-		set {enchantCostMultiplier::%{_p}%::%{_enchantName}%} to {customEnchantTier::%{_p}%::%{_enchantName}%} * 2
+	else if chargePlayer({_p}, {_enchantName}, {-enchantCostMultiplier::%{_p}%::%{_enchantName}%}) is true:
+		add 1 to {-customEnchantTier::%{_p}%::%{_enchantName}%}
+		set {-enchantCostMultiplier::%{_p}%::%{_enchantName}%} to {-customEnchantTier::%{_p}%::%{_enchantName}%} * 2
 		applyCustomEnchant({_p}, {_enchantName})
 	make {_p} execute command "/shop"
 
@@ -232,74 +233,74 @@ function openUpgradeShop(p: player):
 	set {_inv} to {_p}'s current inventory
 
 	# Pickaxes
-	if {pickaxe::tier::%{_p}%} is not set:
+	if {-pickaxe::tier::%{_p}%} is not set:
 		set slot 1 of {_inv} to iron pickaxe named "<!i><b>Iron Pickaxe</b>" with lore "%{color::desc}%Cost: %{color::points}%%{cost::iron pickaxe}% Points"
-	else if {pickaxe::tier::%{_p}%} is "iron":
+	else if {-pickaxe::tier::%{_p}%} is "iron":
 		set slot 1 of {_inv} to diamond pickaxe named "<!i><b>Diamond Pickaxe</b>" with lore "%{color::desc}%Cost: %{color::points}%%{cost::diamond pickaxe}% Points"
-	else if {pickaxe::tier::%{_p}%} is "diamond":
+	else if {-pickaxe::tier::%{_p}%} is "diamond":
 		set slot 1 of {_inv} to netherite pickaxe named "<!i><b>Netherite Pickaxe</b>" with lore "%{color::desc}%Cost: %{color::points}%%{cost::netherite pickaxe}% Points"
 
 	# Pickaxe enchants
-	set slot 2 of {_inv} to enchanted book named "<!i><b>Efficiency %convertToRoman({enchantTier::%{_p}%::efficiency} + 1)%</b>" with lore "%{color::desc}%Cost: %{color::points}%%({cost::efficiency} * ({enchantCostMultiplier::%{_p}%::efficiency} ? 1))% Points"
+	set slot 2 of {_inv} to enchanted book named "<!i><b>Efficiency %convertToRoman({-enchantTier::%{_p}%::efficiency} + 1)%</b>" with lore "%{color::desc}%Cost: %{color::points}%%({cost::efficiency} * ({-enchantCostMultiplier::%{_p}%::efficiency} ? 1))% Points"
 
 	# Pickaxe enchants custom
-	if {customEnchantTier::%{_p}%::veinMiner} is not 1:
-		set slot 3 of {_inv} to enchanted book named "%{veinMiner::name}% %convertToRoman({customEnchantTier::%{_p}%::veinMiner} + 1)%" with lore "%{color::desc}%Cost: %{color::points}%%({cost::veinMiner} * ({enchantCostMultiplier::%{_p}%::veinMiner} ? 1))% Points"
+	if {-customEnchantTier::%{_p}%::veinMiner} is not 1:
+		set slot 3 of {_inv} to enchanted book named "%{veinMiner::name}% %convertToRoman({-customEnchantTier::%{_p}%::veinMiner} + 1)%" with lore "%{color::desc}%Cost: %{color::points}%%({cost::veinMiner} * ({-enchantCostMultiplier::%{_p}%::veinMiner} ? 1))% Points"
 	else:
 		set slot 3 of {_inv} to enchanted book named "%{veinMiner::name}% MAX LEVEL"
-	if {customEnchantTier::%{_p}%::streak} is not 1:
-		set slot 4 of {_inv} to enchanted book named "%{streak::name}% %convertToRoman({customEnchantTier::%{_p}%::streak} + 1)%" with lore "%{color::desc}%Cost: %{color::points}%%({cost::streak} * ({enchantCostMultiplier::%{_p}%::streak} ? 1))% Points"
+	if {-customEnchantTier::%{_p}%::streak} is not 1:
+		set slot 4 of {_inv} to enchanted book named "%{-streak::name}% %convertToRoman({-customEnchantTier::%{_p}%::streak} + 1)%" with lore "%{color::desc}%Cost: %{color::points}%%({cost::streak} * ({-enchantCostMultiplier::%{_p}%::streak} ? 1))% Points"
 	else:
-		set slot 4 of {_inv} to enchanted book named "%{streak::name}% MAX LEVEL"
-	if {customEnchantTier::%{_p}%::oreDuplicate} is not 5:
-		set slot 5 of {_inv} to enchanted book named "%{oreDuplicate::name}% %convertToRoman({customEnchantTier::%{_p}%::oreDuplicate} + 1)%" with lore "%{color::desc}%Cost: %{color::points}%%({cost::oreDuplicate} * ({enchantCostMultiplier::%{_p}%::oreDuplicate} ? 1))% Points"
+		set slot 4 of {_inv} to enchanted book named "%{-streak::name}% MAX LEVEL"
+	if {-customEnchantTier::%{_p}%::oreDuplicate} is not 5:
+		set slot 5 of {_inv} to enchanted book named "%{oreDuplicate::name}% %convertToRoman({-customEnchantTier::%{_p}%::oreDuplicate} + 1)%" with lore "%{color::desc}%Cost: %{color::points}%%({cost::oreDuplicate} * ({-enchantCostMultiplier::%{_p}%::oreDuplicate} ? 1))% Points"
 	else:
 		set slot 5 of {_inv} to enchanted book named "%{oreDuplicate::name}% MAX LEVEL"
-	if {customEnchantTier::%{_p}%::luckyMiner} is not 5:
-		set slot 6 of {_inv} to enchanted book named "%{luckyMiner::name}% %convertToRoman({customEnchantTier::%{_p}%::luckyMiner} + 1)%" with lore "%{color::desc}%Cost: %{color::points}%%({cost::luckyMiner} * ({enchantCostMultiplier::%{_p}%::luckyMiner} ? 1))% Points"
+	if {-customEnchantTier::%{_p}%::luckyMiner} is not 5:
+		set slot 6 of {_inv} to enchanted book named "%{luckyMiner::name}% %convertToRoman({-customEnchantTier::%{_p}%::luckyMiner} + 1)%" with lore "%{color::desc}%Cost: %{color::points}%%({cost::luckyMiner} * ({-enchantCostMultiplier::%{_p}%::luckyMiner} ? 1))% Points"
 	else:
 		set slot 6 of {_inv} to enchanted book named "%{luckyMiner::name}% MAX LEVEL"	
-	if {customEnchantTier::%{_p}%::lootBoxCollector} is not 5:
-		set slot 7 of {_inv} to enchanted book named "%{lootBoxCollector::name}% %convertToRoman({customEnchantTier::%{_p}%::lootBoxCollector} + 1)%" with lore "%{color::desc}%Cost: %{color::points}%%({cost::lootBoxCollector} * ({enchantCostMultiplier::%{_p}%::lootBoxCollector} ? 1))% Points"
+	if {-customEnchantTier::%{_p}%::lootBoxCollector} is not 5:
+		set slot 7 of {_inv} to enchanted book named "%{lootBoxCollector::name}% %convertToRoman({-customEnchantTier::%{_p}%::lootBoxCollector} + 1)%" with lore "%{color::desc}%Cost: %{color::points}%%({cost::lootBoxCollector} * ({-enchantCostMultiplier::%{_p}%::lootBoxCollector} ? 1))% Points"
 	else:
 		set slot 7 of {_inv} to enchanted book named "%{lootBoxCollector::name}% MAX LEVEL"
-	if {customEnchantTier::%{_p}%::hungryMiner} is not 1:
-		set slot 8 of {_inv} to enchanted book named "%{hungryMiner::name}% %convertToRoman({customEnchantTier::%{_p}%::hungryMiner} + 1)%" with lore "%{color::desc}%Cost: %{color::points}%%({cost::hungryMiner} * ({enchantCostMultiplier::%{_p}%::hungryMiner} ? 1))% Points"
+	if {-customEnchantTier::%{_p}%::hungryMiner} is not 1:
+		set slot 8 of {_inv} to enchanted book named "%{hungryMiner::name}% %convertToRoman({-customEnchantTier::%{_p}%::hungryMiner} + 1)%" with lore "%{color::desc}%Cost: %{color::points}%%({cost::hungryMiner} * ({-enchantCostMultiplier::%{_p}%::hungryMiner} ? 1))% Points"
 	else:
 		set slot 8 of {_inv} to enchanted book named "%{hungryMiner::name}% MAX LEVEL"
-	if {customEnchantTier::%{_p}%::fireball} is not 3:
-		set slot 11 of {_inv} to enchanted book named "%{fireball::name}% %convertToRoman({customEnchantTier::%{_p}%::fireball} + 1)%" with lore "%{color::desc}%Cost: %{color::points}%%({cost::fireball} * ({enchantCostMultiplier::%{_p}%::fireball} ? 1))% Points"
+	if {-customEnchantTier::%{_p}%::fireball} is not 3:
+		set slot 11 of {_inv} to enchanted book named "%{fireball::name}% %convertToRoman({-customEnchantTier::%{_p}%::fireball} + 1)%" with lore "%{color::desc}%Cost: %{color::points}%%({cost::fireball} * ({-enchantCostMultiplier::%{_p}%::fireball} ? 1))% Points"
 	else:
 		set slot 11 of {_inv} to enchanted book named "%{fireball::name}% MAX LEVEL"
 
 
 	# Swords
-	if {sword::tier::%{_p}%} is not set:
+	if {-sword::tier::%{_p}%} is not set:
 		set slot 19 of {_inv} to stone sword named "<!i><b>Stone Sword</b>" with lore "%{color::desc}%Cost: %{color::points}%%{cost::stone sword}% Points"
-	else if {sword::tier::%{_p}%} is "stone":
+	else if {-sword::tier::%{_p}%} is "stone":
 		set slot 19 of {_inv} to iron sword named "<!i><b>Iron Sword</b>" with lore "%{color::desc}%Cost: %{color::points}%%{cost::iron sword}% Points"
-	else if {sword::tier::%{_p}%} is "iron":
+	else if {-sword::tier::%{_p}%} is "iron":
 		set slot 19 of {_inv} to diamond sword named "<!i><b>Diamond Sword</b>" with lore "%{color::desc}%Cost: %{color::points}%%{cost::diamond sword}% Points"
-	else if {sword::tier::%{_p}%} is "diamond":
+	else if {-sword::tier::%{_p}%} is "diamond":
 		set slot 19 of {_inv} to netherite sword named "<!i><b>Netherite Sword</b>" with lore "%{color::desc}%Cost: %{color::points}%%{cost::netherite sword}% Points"
 
 	# Sword enchants
-	if {sword::tier::%{_p}%} is set:
-		set slot 20 of {_inv} to enchanted book named "<!i><b>Sharpness %convertToRoman({enchantTier::%{_p}%::sharpness} + 1)%</b>" with lore "%{color::desc}%Cost: %{color::points}%%({cost::sharpness} * ({enchantCostMultiplier::%{_p}%::sharpness} ? 1))% Points"
-		set slot 21 of {_inv} to enchanted book named "<!i><b>Sweeping Edge %convertToRoman({enchantTier::%{_p}%::sweeping edge} + 1)%</b>" with lore "%{color::desc}%Cost: %{color::points}%%({cost::sweeping edge} * ({enchantCostMultiplier::%{_p}%::sweeping edge} ? 1))% Points"
-		set slot 22 of {_inv} to enchanted book named "<!i><b>Fire Aspect %convertToRoman({enchantTier::%{_p}%::fire aspect} + 1)%</b>" with lore "%{color::desc}%Cost: %{color::points}%%({cost::fire aspect} * ({enchantCostMultiplier::%{_p}%::fire aspect} ? 1))% Points"
-		set slot 23 of {_inv} to enchanted book named "<!i><b>Knockback %convertToRoman({enchantTier::%{_p}%::knockback} + 1)%</b>" with lore "%{color::desc}%Cost: %{color::points}%%({cost::knockback} * ({enchantCostMultiplier::%{_p}%::knockback} ? 1))% Points"
+	if {-sword::tier::%{_p}%} is set:
+		set slot 20 of {_inv} to enchanted book named "<!i><b>Sharpness %convertToRoman({-enchantTier::%{_p}%::sharpness} + 1)%</b>" with lore "%{color::desc}%Cost: %{color::points}%%({cost::sharpness} * ({-enchantCostMultiplier::%{_p}%::sharpness} ? 1))% Points"
+		set slot 21 of {_inv} to enchanted book named "<!i><b>Sweeping Edge %convertToRoman({-enchantTier::%{_p}%::sweeping edge} + 1)%</b>" with lore "%{color::desc}%Cost: %{color::points}%%({cost::sweeping edge} * ({-enchantCostMultiplier::%{_p}%::sweeping edge} ? 1))% Points"
+		set slot 22 of {_inv} to enchanted book named "<!i><b>Fire Aspect %convertToRoman({-enchantTier::%{_p}%::fire aspect} + 1)%</b>" with lore "%{color::desc}%Cost: %{color::points}%%({cost::fire aspect} * ({-enchantCostMultiplier::%{_p}%::fire aspect} ? 1))% Points"
+		set slot 23 of {_inv} to enchanted book named "<!i><b>Knockback %convertToRoman({-enchantTier::%{_p}%::knockback} + 1)%</b>" with lore "%{color::desc}%Cost: %{color::points}%%({cost::knockback} * ({-enchantCostMultiplier::%{_p}%::knockback} ? 1))% Points"
 
 
 	# Armor
-	if {armor::tier::%{_p}%} is not set:
+	if {-armor::tier::%{_p}%} is not set:
 		set slot 28 of {_inv} to leather chestplate named "<!i><b>Leather Armor</b>" with lore "%{color::desc}%Cost: %{color::points}%%{cost::leather armor}% Points"
-	else if {armor::tier::%{_p}%} is "leather":
+	else if {-armor::tier::%{_p}%} is "leather":
 		set slot 28 of {_inv} to iron chestplate named "<!i><b>Iron Armor</b>" with lore "%{color::desc}%Cost: %{color::points}%%{cost::iron armor}% Points"
-	else if {armor::tier::%{_p}%} is "iron":
+	else if {-armor::tier::%{_p}%} is "iron":
 		set slot 28 of {_inv} to diamond chestplate named "<!i><b>Diamond Armor</b>" with lore "%{color::desc}%Cost: %{color::points}%%{cost::diamond armor}% Points"
 
 	# Armor enchants
-	if {armor::tier::%{_p}%} is set:
-		set slot 29 of {_inv} to enchanted book named "<!i><b>Protection %convertToRoman({enchantTier::%{_p}%::protection} + 1)%</b>" with lore "%{color::desc}%Cost: %{color::points}%%({cost::protection} * ({enchantCostMultiplier::%{_p}%::protection} ? 1))% Points"
-		set slot 30 of {_inv} to enchanted book named "<!i><b>Thorns %convertToRoman({enchantTier::%{_p}%::thorns} + 1)%</b>" with lore "%{color::desc}%Cost: %{color::points}%%({cost::thorns} * ({enchantCostMultiplier::%{_p}%::thorns} ? 1))% Points"
+	if {-armor::tier::%{_p}%} is set:
+		set slot 29 of {_inv} to enchanted book named "<!i><b>Protection %convertToRoman({-enchantTier::%{_p}%::protection} + 1)%</b>" with lore "%{color::desc}%Cost: %{color::points}%%({cost::protection} * ({-enchantCostMultiplier::%{_p}%::protection} ? 1))% Points"
+		set slot 30 of {_inv} to enchanted book named "<!i><b>Thorns %convertToRoman({-enchantTier::%{_p}%::thorns} + 1)%</b>" with lore "%{color::desc}%Cost: %{color::points}%%({cost::thorns} * ({-enchantCostMultiplier::%{_p}%::thorns} ? 1))% Points"

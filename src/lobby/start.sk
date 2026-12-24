@@ -20,7 +20,7 @@ command /start:
 			stop
 
 		# If previous run data is still being saved
-		if {playerDeleteLock::%player%} is true:
+		if {-playerDeleteLock::%player%} is true:
 			delete {startCooldown::%player%}
 			send "%{color::error}%Your previous game data is still being saved please wait a few seconds to start a new run." to player
 			playErrorSound(player)
@@ -45,7 +45,10 @@ command /start:
 		wait 1 second
 		connect player to server {_server}
 		# Rest of code is in run/startRun.sk
-
+		wait 2 seconds
+		if player is online:
+			send "%{color::error}% An error as occured when transporting you to your run. Please report this and try again." to player
+			delete {startCooldown::%player%}
 
 command /clearcooldown [<player>]:
 	permission: op

@@ -1,6 +1,6 @@
 on join:
 	wait 1 tick
-	apply potion effect of blindness to {_p} for 6 seconds:
+	apply potion effect of blindness to player for 6 seconds:
 		hide particles
 		hide icon
 	startRun(player)
@@ -42,6 +42,9 @@ function startRun(p: player):
 	wait 0.4 seconds
 	playDing({_p})
 	wait 0.2 seconds
+	if {_p} is not online:
+		stop
+
 	apply potion effect of slow falling to {_p} for 90 seconds:
 		hide particles
 		hide icon
@@ -60,13 +63,13 @@ function startRun(p: player):
 	heal {_p}
 	feed {_p}
 	if returnSetting({_p}, "nightvision") is 1:
-		apply potion effect of night vision to {_p} for 60 minutes:
+		apply infinite potion effect of night vision to {_p}:
 			hide particles
 			hide icon
 
 	# Items --------------------------------------------------------------------------------------
 	give nether star named {customItem::shop::name} to {_p}
-	set {_pickaxe} to unbreakable stone pickaxe named {pickaxe::tier::stone}
+	set {_pickaxe} to unbreakable stone pickaxe named {-pickaxe::tier::stone}
 	add hide unbreakable to item flags of {_pickaxe}
 	add hide attributes to item flags of {_pickaxe}
 	give {_pickaxe} to {_p}
@@ -85,10 +88,10 @@ function startRun(p: player):
 	falldamageCard({_p})
 
 	# Boss bar --------------------------------------------------------------------------------------
-	set {pointBar::%{_p}%} to a green boss bar
-	set progress of {pointBar::%{_p}%} to 0
-	set style of {pointBar::%{_p}%} to solid
-	add {_p} to viewer of {pointBar::%{_p}%}
+	set {-pointBar::%{_p}%} to a green boss bar
+	set progress of {-pointBar::%{_p}%} to 0
+	set style of {-pointBar::%{_p}%} to solid
+	add {_p} to viewer of {-pointBar::%{_p}%}
 	updatePointsBar({_p})
 
 	# Stats --------------------------------------------------------------------------------------

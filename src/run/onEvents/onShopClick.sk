@@ -15,6 +15,7 @@ on inventory click:
 			cancel event
 
 		if {_name} contains "Upgrade Shop":
+			cancel event
 			# Pickaxes
 			if {_item} contains uncolored "Iron Pickaxe":
 				purchasePickaxe(player, "stone pickaxe", "iron pickaxe")
@@ -45,7 +46,7 @@ on inventory click:
 					killSwitchMsg(player)
 					stop
 				purchaseCustomEnchant(player, "veinMiner")
-			else if {_item} contains uncolored "%{streak::name}%":
+			else if {_item} contains uncolored "%{-streak::name}%":
 				if {killSwitch::streak} is true:
 					killSwitchMsg(player)
 					stop
@@ -96,7 +97,6 @@ on inventory click:
 				purchaseArmor(player, "diamond armor")
 
 			openUpgradeShop(player)
-			cancel event
 
 		if {_name} contains "Utility Shop":
 			# General items

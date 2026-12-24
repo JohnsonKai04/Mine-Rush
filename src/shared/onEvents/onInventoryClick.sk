@@ -18,8 +18,10 @@ on inventory click:
 				if {boostercard::level::%player%::%{_ID}%} is greater than 0:
 					if retActiveCard(player) is not {_ID}:
 						activateCard(player, {_ID})
-						playDing(player)
-						make player execute command "/booster"
+					else:
+						clearActiveCard(player)
+					playDing(player)
+					make player execute command "/booster"
 
 		# ------------------------------------------------------
 		#          SETTINGS

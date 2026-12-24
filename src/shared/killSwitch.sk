@@ -6,14 +6,16 @@ command /killswitch [<text>]:
 			loop {killSwitch::*}:
 				send loop-index to player
 		else if arg-1 is "reset":
-			delete {killSwitch::*}
-			send "killswitch reseted" to player
+			resetKillSwitches()
+			send "All kill switches have been reset" to player
 		else if {killSwitch::%arg-1%} is true:
-			delete {killSwitch::%arg-1%}
-			log("%{killSwitch::%arg-1%}% has been removed from the kill switch list")
+			setKillSwitch(arg-1, false)
+			log("%arg-1% has been removed from the kill switch list")
+			send "%arg-1% is back on" to player
 		else:
-			set {killSwitch::%arg-1%} to true
-			log("%{killSwitch::%arg-1%}% has been killswitched")
+			setKillSwitch(arg-1, true)
+			log("%arg-1% has been killswitched")
+			send "%arg-1% is now off on every server" to player
 on tab complete of "/killswitch":
 	if player has permission "mineRush.admin":
 		set tab completion to "reset" and "start" and "shop" and "settings" and "veinMiner" and "streak" and "oreDuplicate" and "luckyMiner" and "lootBoxCollector" and "hungryMiner" and "fireball" and "ghook" and "ghead" and "boosterMenu" and "join" and "leaderboard"
@@ -21,3 +23,40 @@ on tab complete of "/killswitch":
 function killSwitchMsg(p: player):
 	send "%{color::error}%The action you are trying to do has been disabled please contact the owner for more details. Sorry for the inconvenience." to {_p}
 	playErrorSound({_p})
+
+function loadKillSwitches():
+	execute "SELECT switch_name FROM kill_switches" in {-minerushDatabase} and store the result in {_r::*}
+	if last sql error is set:
+		killSwitchError(last sql error)
+		stop
+	delete {-killSwitchError}
+	delete {killSwitch::*}
+	loop {_r::switch_name::*}:
+		set {killSwitch::%loop-value%} to true
+
+function setKillSwitch(name: text, killed: boolean):
+	if {_killed} is true:
+		set {killSwitch::%{_name}%} to true
+		execute "INSERT INTO kill_switches (switch_name) VALUES (?) ON DUPLICATE KEY UPDATE switch_name = switch_name" in {-minerushDatabase} with arguments {_name}
+	else:
+		delete {killSwitch::%{_name}%}
+		execute "DELETE FROM kill_switches WHERE switch_name = ?" in {-minerushDatabase} with arguments {_name}
+	if last sql error is set:
+		send "Saving kill switch %{_name}% failed: %last sql error%" to console
+
+
+function resetKillSwitches():
+	delete {killSwitch::*}
+	execute "DELETE FROM kill_switches" in {-minerushDatabase}
+	if last sql error is set:
+		send "Resetting the kill switches failed: %last sql error%" to console
+
+function killSwitchError(error: text):
+	if {-killSwitchError} is not {_error}:
+		set {-killSwitchError} to {_error}
+		send "Loading kill switches failed: %{_error}%" to console
+
+
+every 5 seconds:
+	if {-minerushDatabase} is set:
+		loadKillSwitches()

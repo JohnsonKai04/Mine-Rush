@@ -72,3 +72,14 @@ every 1 hour:
 		heartbeatError("env.sk is missing or doesn't set {-SERVERNAME}")
 		stop
 	execute "DELETE FROM network_server_history WHERE server_name = ? AND recorded_at < NOW() - INTERVAL 2 DAY" in {-minerushDatabase} with arguments {-SERVERNAME}
+
+
+# Every run server's name in order: "run1", "run2", ...
+function runServers() :: texts:
+	return {-runServers::*}
+
+on server start:
+	wait 5 seconds
+	execute "UPDATE network_servers SET last_restarted = NOW() WHERE server_name = ?" in {-minerushDatabase} with arguments {-SERVERNAME}
+	if last sql error is set:
+		send "Saving last restarted failed: %last sql error%" to console

@@ -91,16 +91,16 @@ on load:
 	add "ancient debris" to {ores::*}
 
 	# Pickaxe Names
-	set {pickaxe::tier::stone} to "<!i><color:#00E0FF><b>Stone Pickaxe</b></color>"
-	set {pickaxe::tier::iron} to "<!i><color:#00E0FF><b>Iron Pickaxe</b></color>"
-	set {pickaxe::tier::diamond} to "<!i><color:#00E0FF><b>Diamond Pickaxe</b></color>"
-	set {pickaxe::tier::netherite} to "<!i><color:#00E0FF><b>Netherite Pickaxe</b></color>"
+	set {-pickaxe::tier::stone} to "<!i><color:#00E0FF><b>Stone Pickaxe</b></color>"
+	set {-pickaxe::tier::iron} to "<!i><color:#00E0FF><b>Iron Pickaxe</b></color>"
+	set {-pickaxe::tier::diamond} to "<!i><color:#00E0FF><b>Diamond Pickaxe</b></color>"
+	set {-pickaxe::tier::netherite} to "<!i><color:#00E0FF><b>Netherite Pickaxe</b></color>"
 
 	# Sword Names
-	set {sword::tier::stone} to "<!i><color:#00E0FF><b>Stone Sword</b></color>"
-	set {sword::tier::iron} to "<!i><color:#00E0FF><b>Iron Sword</b></color>"
-	set {sword::tier::diamond} to "<!i><color:#00E0FF><b>Diamond Sword</b></color>"
-	set {sword::tier::netherite} to "<!i><color:#00E0FF><b>Netherite Sword</b></color>"
+	set {-sword::tier::stone} to "<!i><color:#00E0FF><b>Stone Sword</b></color>"
+	set {-sword::tier::iron} to "<!i><color:#00E0FF><b>Iron Sword</b></color>"
+	set {-sword::tier::diamond} to "<!i><color:#00E0FF><b>Diamond Sword</b></color>"
+	set {-sword::tier::netherite} to "<!i><color:#00E0FF><b>Netherite Sword</b></color>"
 
 	set {customItem::ghead::Name} to "<!i><b><gradient:#FFF800:#2DFF00:#FFF800>Golden Head</gradient></b>"
 	set {customItem::ghead::Lore} to "<!i>%{color::desc}%Right Click to Gain Health, Speed, Resistance</gradient>"
@@ -135,10 +135,10 @@ on load:
 	set {veinMiner::chance::1} to 100%
 	set {veinMiner::name} to formatted "<!i><gradient:#54DAF4:#545EB6>Vein Miner"
 	
-	set {streak::chance::1} to 100%
-	set {streak::min} to 0.02
-	set {streak::max} to 0.25
-	set {streak::name} to formatted "<!i><gradient:#303F88:#E03BE0>Streak"
+	set {-streak::chance::1} to 100%
+	set {-streak::min} to 0.02
+	set {-streak::max} to 0.25
+	set {-streak::name} to formatted "<!i><gradient:#303F88:#E03BE0>Streak"
 	
 	set {oreDuplicate::chance::1} to 0.5%
 	set {oreDuplicate::chance::2} to 0.75%
@@ -237,7 +237,7 @@ on load:
 	set {cardLevelLore::1::2} to "Have a <u>10%%</u> chance to recieve strength 1 after attacking"
 	set {cardLevelLore::1::3} to "Have a <u>15%%</u> chance to recieve strength 1 after attacking"
 	set {cardLevelLore::2::1} to "Have a <u>50%%</u> chance of reviving when dying (1 time use per run)"
-	set {cardLevelLore::2::1} to "Have a <u>100%%</u> chance of reviving when dying (1 time use per run)"
+	set {cardLevelLore::2::2} to "Have a <u>100%%</u> chance of reviving when dying (1 time use per run)"
 	set {cardLevelLore::3::1} to "Start the run with the Extractor item and Driller item"
 	set {cardLevelLore::4::1} to "Start the run with <u>2</u> golden heads"
 	set {cardLevelLore::4::2} to "Start the run with <u>4</u> golden heads"

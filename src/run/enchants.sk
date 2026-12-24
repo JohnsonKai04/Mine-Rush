@@ -5,7 +5,7 @@ on rightclick holding a stone pickaxe, iron pickaxe, diamond pickaxe, or netheri
 
 		
 function veinMiner(p: player, b: block):
-	chance of {veinMiner::chance::%{customEnchantTier::%{_p}%::veinMiner}%}:
+	chance of {veinMiner::chance::%{-customEnchantTier::%{_p}%::veinMiner}%}:
 		set {_blockType} to type of {_b}
 		loop all blocks in radius 1.75 around {_b}:
 			if "%type of loop-block%" is "%type of {_b}%": # Type of event block not only stores the name of the event block but also the NBT tags of said block. This makes it so lit redstone and redstone are different
@@ -21,22 +21,22 @@ function veinMiner(p: player, b: block):
 				set block at location of {_loopBlock} to air
 
 function streak(p: player) :: number:
-	chance of {streak::chance::%{customEnchantTier::%{_p}%::streak}%}:
-		if {streak::timer::%{_p}%} is more than or equal to 10 seconds ago:
-			if {streak::value::%{_p}%} is less than {streak::max}:
-				add 0.002 to {streak::value::%{_p}%}
+	chance of {-streak::chance::%{-customEnchantTier::%{_p}%::streak}%}:
+		if {-streak::timer::%{_p}%} is more than or equal to 10 seconds ago:
+			if {-streak::value::%{_p}%} is less than {-streak::max}:
+				add 0.002 to {-streak::value::%{_p}%}
 		else:
-			set {streak::value::%{_p}%} to 0.002
+			set {-streak::value::%{_p}%} to 0.002
 
-		set {streak::timer::%{_p}%} to now
-		if {streak::value::%{_p}%} is less than {streak::min}:
+		set {-streak::timer::%{_p}%} to now
+		if {-streak::value::%{_p}%} is less than {-streak::min}:
 			return 0
 		else:
-			return {streak::value::%{_p}%}
+			return {-streak::value::%{_p}%}
 
 
 function oreDuplicate(p: player, b: block):
-	chance of {oreDuplicate::chance::%{customEnchantTier::%{_p}%::oreDuplicate}%}:
+	chance of {oreDuplicate::chance::%{-customEnchantTier::%{_p}%::oreDuplicate}%}:
 		play sound "BLOCK_AMETHYST_BLOCK_STEP" with volume returnSetting({_p}, "volume") at location of {_b}
 		make 10 of happy villager at location of {_b} with offset vector(0.35, 0.35, 0.35)
 		set {_new} to type of {_b}
@@ -48,7 +48,7 @@ function oreDuplicate(p: player, b: block):
 
 function luckyMiner(p: player, b: block) :: text:
 	set {_currentType} to "%type of {_b}%"
-	chance of {luckyMiner::chance::%{customEnchantTier::%{_p}%::luckyMiner}%}:
+	chance of {luckyMiner::chance::%{-customEnchantTier::%{_p}%::luckyMiner}%}:
 		set {_typeFound} to false
 		loop {ores::*}:
 			if {_typeFound} is false:
@@ -65,7 +65,7 @@ function luckyMiner(p: player, b: block) :: text:
 
 
 function lootBoxCollector(p: player):
-	chance of {lootBoxCollector::chance::%{customEnchantTier::%{_p}%::lootBoxCollector}%}:
+	chance of {lootBoxCollector::chance::%{-customEnchantTier::%{_p}%::lootBoxCollector}%}:
 		set {_chance} to a random integer between 1 and 100
 		if {_chance} >= 50: # 50% chance
 			give {_p} {lootBox::item::common}
@@ -81,19 +81,19 @@ function lootBoxCollector(p: player):
 
 
 function hungryMiner(p: player):
-	chance of {hungryMiner::chance::%{customEnchantTier::%{_p}%::hungryMiner}%}:
+	chance of {hungryMiner::chance::%{-customEnchantTier::%{_p}%::hungryMiner}%}:
 		add 1 to {_p}'s food level
 		if returnSetting({_p}, "chatEnchantNotif") is 1:
 			send formatted "<b>%{hungryMiner::name}% Proc</b>" to {_p}
 		
 
 function fireball(p: player):
-	chance of {fireball::chance::%{customEnchantTier::%{_p}%::fireball}%}:
+	chance of {fireball::chance::%{-customEnchantTier::%{_p}%::fireball}%}:
 		if {cooldown::fireball::%{_p}%} is not set:
-			spawn fireball 1 block above and 2 blocks infront of {_p} with nbt from "{ExplosionPower:%{fireball::size::%{customEnchantTier::%{_p}%::fireball}%}%}"
+			spawn fireball 1 block above and 2 blocks infront of {_p} with nbt from "{ExplosionPower:%{fireball::size::%{-customEnchantTier::%{_p}%::fireball}%}%}"
 			set {cooldown::fireball::%{_p}%} to now
 		else if difference between now and {cooldown::fireball::%{_p}%} is more than 60 seconds:
-			spawn fireball 1 block above and 2 blocks infront of {_p} with nbt from "{ExplosionPower:%{fireball::size::%{customEnchantTier::%{_p}%::fireball}%}%}"
+			spawn fireball 1 block above and 2 blocks infront of {_p} with nbt from "{ExplosionPower:%{fireball::size::%{-customEnchantTier::%{_p}%::fireball}%}%}"
 			set {cooldown::fireball::%{_p}%} to now
 		else:
 			set {_difference} to difference between {cooldown::fireball::%{_p}%} and now
