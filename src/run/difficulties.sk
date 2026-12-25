@@ -1,12 +1,3 @@
-function returnDepthScaling(y: number) :: integer:
-	if {_y} > 20:
-		return 0
-	else if {_y} > -20:
-		return 0.05
-	else:
-		return 0.1
-
-
 function beginDifficulty1(p: player):
 	set time of {_p}'s world to 8:00am
 	set {_time} to "%4 * {defaultSpeed}% minutes" parsed as timespan

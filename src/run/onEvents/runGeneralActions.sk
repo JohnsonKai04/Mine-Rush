@@ -44,29 +44,31 @@ on break of decorated pot:
 	cancel event
 
 on player move:
-	if state(player) is 1:
-		if returnSetting(player, "depthmeter") is 1:
-			set {_y} to round(player's y-level)
-			set {_y2p} to {_y} + 2
-			set {_y2m} to {_y} - 2
-			set {_color} to returnDepthColor({_y})
-			set title of player's fastboard to mini message from "%{_color}%⏲ Depth Meter ⏲"
-			if mod(round(player's y-level), 2) is not 0:
-				set line 1 of player's fastboard to mini message from "%{_color}%  ⊢  "
-				set line 2 of player's fastboard to mini message from "%{_color}%  |   %{_y2p}% "
-				set line 3 of player's fastboard to mini message from "%{_color}%  ⊢  "
-				set line 4 of player's fastboard to mini message from "%{_color}%  |  ←%{_y}% "
-				set line 5 of player's fastboard to mini message from "%{_color}%  ⊢  "
-				set line 6 of player's fastboard to mini message from "%{_color}%  |   %{_y2m}% "
-				set line 7 of player's fastboard to mini message from "%{_color}%  ⊢  "
-			else:
-				set line 1 of player's fastboard to mini message from "%{_color}%  |  "
-				set line 2 of player's fastboard to mini message from "%{_color}%  ⊢  %{_y2p}% "
-				set line 3 of player's fastboard to mini message from "%{_color}%  |  "
-				set line 4 of player's fastboard to mini message from "%{_color}%  ⊢ ←%{_y}% "
-				set line 5 of player's fastboard to mini message from "%{_color}%  |  "
-				set line 6 of player's fastboard to mini message from "%{_color}%  ⊢  %{_y2m}% "
-				set line 7 of player's fastboard to mini message from "%{_color}%  |  "
+	if {-yLevel::%player%} is player's y-level:
+		stop
+	set {-yLevel::%player%} to player's y-level
+	if returnSetting(player, "depthmeter") is 1:
+		set {_y} to round(player's y-level)
+		set {_y2p} to {_y} + 2
+		set {_y2m} to {_y} - 2
+		set {_color} to returnDepthColor({_y})
+		set title of player's fastboard to mini message from "%{_color}%⏲ Depth Meter ⏲"
+		if mod(round(player's y-level), 2) is not 0:
+			set line 1 of player's fastboard to mini message from "%{_color}%  ⊢  "
+			set line 2 of player's fastboard to mini message from "%{_color}%  |   %{_y2p}% "
+			set line 3 of player's fastboard to mini message from "%{_color}%  ⊢  "
+			set line 4 of player's fastboard to mini message from "%{_color}%  |  ←%{_y}% "
+			set line 5 of player's fastboard to mini message from "%{_color}%  ⊢  "
+			set line 6 of player's fastboard to mini message from "%{_color}%  |   %{_y2m}% "
+			set line 7 of player's fastboard to mini message from "%{_color}%  ⊢  "
+		else:
+			set line 1 of player's fastboard to mini message from "%{_color}%  |  "
+			set line 2 of player's fastboard to mini message from "%{_color}%  ⊢  %{_y2p}% "
+			set line 3 of player's fastboard to mini message from "%{_color}%  |  "
+			set line 4 of player's fastboard to mini message from "%{_color}%  ⊢ ←%{_y}% "
+			set line 5 of player's fastboard to mini message from "%{_color}%  |  "
+			set line 6 of player's fastboard to mini message from "%{_color}%  ⊢  %{_y2m}% "
+			set line 7 of player's fastboard to mini message from "%{_color}%  |  "
 
 function returnDepthColor(y: number) :: text:
 	if {_y} > 20:
@@ -100,7 +102,6 @@ function spawnIndicator(p: player, l: location, d: number, h: number, maxH: numb
 	# Location of damage indicator
 	set {_current} to location above {_l}
 	set {_vector} to vector from {_current} to {_p}
-	set {_distance} to distance between {_current} and {_target}
 	set vector length of {_vector} to 0.5
 	set {_location} to {_current} ~ {_vector}
 	set {_random::*} to 3 random numbers from -0.2 to 0.2

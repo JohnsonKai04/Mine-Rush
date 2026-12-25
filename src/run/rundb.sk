@@ -1,5 +1,5 @@
 function saveRunToDatabase(p: player):
-	set {playerSaveLock::%{_p}%} to true
+	set {-playerSaveLock::%{_p}%} to true
 
 	set {_playerUuid} to "%{_p}'s uuid%"
 	set {_playerName} to "%{_p}'s name%"
@@ -47,4 +47,4 @@ function saveRunToDatabase(p: player):
 	else if {_insertedRunCount} is not 1:
 		send "Run upload for %{_playerName}% inserted no run" to console
 
-	delete {playerSaveLock::%{_p}%}
+	delete {-playerSaveLock::%{_p}%}

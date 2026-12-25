@@ -77,8 +77,9 @@ on inventory click:
 			cancel event
 
 		if {_name} is "Volume":
-			set {_volume} to index of event-slot / 10
-			writeSetting(player, "volume", {_volume})
-			playDing(player)
-			openSettingsMenu(player)
-			cancel event
+			if index of event-slot is less than 11:
+				set {_volume} to index of event-slot / 10
+				writeSetting(player, "volume", {_volume})
+				playDing(player)
+				openSettingsMenu(player)
+				cancel event

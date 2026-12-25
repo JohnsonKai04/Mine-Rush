@@ -163,9 +163,7 @@ on load:
 
 	set {lootBox::item::lore} to "<!i><gradient:#750CF1:#A703B0>Place to Open!</gradient>"
 	set {lootBox::item::common} to a chest named "<!i><gradient:#2F8333:#36F401>Common Box</gradient>" with lore {lootBox::item::lore}
-	set {lootBox::chance::common} to 50
 	set {lootBox::item::rare} to a chest named "<!i><gradient:#0F158E:#4CCCD1>Rare Box</gradient>" with lore {lootBox::item::lore}
-	set {lootBox::chance::rare} to 35
 	set {lootBox::item::legendary} to a chest named "<!i><gradient:#FA0AEA:#E71829>Legendary Box</gradient>" with lore {lootBox::item::lore}
 
 	set {lootBox::min::common} to 50
@@ -176,7 +174,6 @@ on load:
 	set {lootBox::max::rare} to 2000
 	set {lootBox::max::legendary} to 5000
 
-	set {hungryMiner::hungerPoints} to 1
 	set {hungryMiner::chance::1} to 1%
 	set {hungryMiner::name} to formatted "<!i><gradient:#E65140:#07E04B>Hungry Miner"
 
@@ -263,12 +260,6 @@ on load:
 	set {cardLevelLore::11::2} to "Reduces fall damage by <u>50%%</u>"
 	set {cardLevelLore::11::3} to "Reduces fall damage by <u>75%%</u>"
 	set {cardLevelLore::11::4} to "Reduces fall damage by <u>100%%</u>"
-
-	# Card ID starts at 0 so we offset the total cards by -1.
-	set {totalCards} to -1
-	loop {card::*}:
-		add 1 to {totalCards}
-
 
 	set {_waited} to 0
 	while {-minerushDatabase} is not set:

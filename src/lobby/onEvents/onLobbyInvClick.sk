@@ -19,9 +19,6 @@ on inventory click:
 			else if {_item} contains uncolored "Booster Cards":
 				make player execute command "/booster"
 				playBookSound(player)
-			else if {_item} contains uncolored "Enchants":
-				make player execute command "/enchants"
-				playBookSound(player)
 			else if {_item} contains uncolored "Leaderboard":
 				make player execute command "/leaderboard"
 		

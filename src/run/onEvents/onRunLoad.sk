@@ -15,7 +15,6 @@ on load:
 	# General
 	set {mobSpawnMaxHeight} to 10 # Mobs spawned x blocks above the player will despawn
 	set {difficultyMultiplier} to 1.25
-	set {pointMultiplier} to 1.0 # the base multiplier 
 	set {spawningHeight} to 150 # the hight at which the player spawns once entering the game
 
 	set {maxWorldsPerGen} to 5

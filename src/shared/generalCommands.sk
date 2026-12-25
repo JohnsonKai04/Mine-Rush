@@ -190,8 +190,3 @@ command /enchant <enchantment type>:
 	permission: op
 	trigger:
 		enchant player's tool with arg-1
-
-command /preloadworlds [<boolean>]:
-	permission: op
-	trigger:
-		set {preLoadWorlds} to arg-1

@@ -20,7 +20,6 @@ function setDefaultSettings(p: player):
 	writeSetting({_p}, "depthmeter", 1)
 	writeSetting({_p}, "nightvision", 1)
 	writeSetting({_p}, "tips", 1)
-	save "%{_p}'s uuid%.settings"
 
 
 function openSettingsMenu(p: player):

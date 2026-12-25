@@ -86,10 +86,9 @@ function enterLobby(p: player):
 
 function deletePlayerVariables(p: player):
 	# To account for database delays there is a locking system starting and ending in db.sk
-	if {playerSaveLock::%{_p}%} is true:
-		set {-playerDeleteLock::%{_p}%} to true
-		wait 5 seconds
-		
+	while {-playerSaveLock::%{_p}%} is true:
+		wait 1 tick
+
 	delete {-difficulty::%{_p}%}
 	delete {-pickaxe::tier::%{_p}%}
 	delete {-sword::tier::%{_p}%}

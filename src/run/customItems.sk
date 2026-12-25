@@ -122,21 +122,24 @@ on right click using iron nugget:
 on place of chest:
 	if state(player) is 1:
 		if formatted name of event-block is formatted name of {lootBox::item::common}:
-			playLootBoxCommonAnimation(player, event-block, 1)
-			add 1 to {-currentGameStats::%player%::lootboxes::commonLootBoxesOpened}
-			wait 5 seconds
+			if returnSetting({_p}, "lootboxAnimation") is 1:
+				playLootBoxCommonAnimation(player, event-block, 1)
+				add 1 to {-currentGameStats::%player%::lootboxes::commonLootBoxesOpened}
+				wait 5 seconds
 			lootBoxRewardPoints(player, event-block, 1)
 
 		if formatted name of event-block is formatted name of {lootBox::item::rare}:
-			playLootBoxRareAnimation(player, event-block, 2)
-			add 1 to {-currentGameStats::%player%::lootboxes::rareLootBoxesOpened}
-			wait 7.1 seconds
+			if returnSetting({_p}, "lootboxAnimation") is 1:
+				playLootBoxRareAnimation(player, event-block, 2)
+				add 1 to {-currentGameStats::%player%::lootboxes::rareLootBoxesOpened}
+				wait 7.1 seconds
 			lootBoxRewardPoints(player, event-block, 2)
 
 		if formatted name of event-block is formatted name of {lootBox::item::legendary}:
-			playLootBoxLegendaryAnimation(player, event-block, 3)
-			add 1 to {-currentGameStats::%player%::lootboxes::legendaryLootBoxesOpened}
-			wait 5.6 seconds
+			if returnSetting({_p}, "lootboxAnimation") is 1:
+				playLootBoxLegendaryAnimation(player, event-block, 3)
+				add 1 to {-currentGameStats::%player%::lootboxes::legendaryLootBoxesOpened}
+				wait 5.6 seconds
 			lootBoxRewardPoints(player, event-block, 3)
 
 

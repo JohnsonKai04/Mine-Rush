@@ -28,16 +28,14 @@ on start spectating:
 	if {spectating::%player%} is not set:
 		cancel event
 
-
-
 command /stopgen:
-	permission: console
+	executable by: console
 	trigger:
 		set {allowAutoWorldGen} to false
 		send "[Status] Autogen has been set to false"
 
 command /startgen:
-	permission: console
+	executable by: console
 	trigger:
 		set {allowAutoWorldGen} to true
 		send "[Status] Autogen has been set to true"
